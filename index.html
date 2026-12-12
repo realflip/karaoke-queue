@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karaoke Queue</title>
+<meta name="theme-color" content="#0e0c16">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0c16;--panel:#1a1726;--line:#2c2840;--ink:#f4f1ff;--dim:#a39fbd;--hot:#ff3d7f;--mint:#2de1c2;--gold:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{margin:0;line-height:1.1}
+.logo{font-family:Bungee,Rubik,sans-serif;letter-spacing:.5px}
+.logo b{color:var(--hot);font-weight:400}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:var(--line);min-height:44px;font-weight:500}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+button.hot{background:var(--hot);color:#fff}
+button.mint{background:var(--mint);color:#06231d}
+button.ghost{background:transparent;border:2px solid var(--line)}
+button.small{padding:6px 12px;min-height:36px;font-size:14px;border-radius:10px}
+input,select{background:#0b0a12;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;width:100%}
+a{color:var(--mint)}
+.hide{display:none!important}
+.muted{color:var(--dim)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:500;z-index:99;max-width:92vw;box-shadow:0 10px 30px #0008}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e8a33a;margin-right:6px;vertical-align:middle}
+.dot.on{background:var(--mint)}
+.sing{display:inline-block;background:var(--hot);color:#fff;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- HOST (TV) ---------- */
+#host{height:100vh;display:grid;grid-template-rows:auto 1fr}
+#host header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:2px solid var(--line)}
+#host header .logo{font-size:24px}
+#host header .sp{flex:1}
+#host .code{font-family:Bungee;font-size:20px;color:var(--gold);letter-spacing:2px}
+#stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+#stage.wide{grid-template-columns:minmax(0,1fr) 0}
+#stage.wide #side{display:none}
+#playerBox{position:relative;background:#000;min-height:0}
+#yt,#vm,#playerBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#2a1636,var(--bg) 70%);z-index:5;gap:14px}
+.over .big{font-family:Bungee;font-size:clamp(36px,6vw,84px);color:var(--hot);line-height:1}
+.over .song{font-size:clamp(20px,2.6vw,34px);font-weight:500;max-width:900px}
+.over .count{font-family:Bungee;font-size:clamp(48px,8vw,120px);color:var(--gold);line-height:1}
+.over .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.qrbig{background:#fff;padding:14px;border-radius:16px;display:inline-block}
+.qrbig img,.qrbig canvas{display:block}
+#side{border-left:2px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+#side section{padding:14px 16px;border-bottom:2px solid var(--line)}
+#side h3{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:8px;font-weight:700}
+#nowCard .who{font-family:Bungee;font-size:24px;color:var(--hot)}
+#nowCard .t{font-size:15px;margin-top:2px}
+#upList{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+#upList li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
+#upList .n{font-family:Bungee;color:var(--gold)}
+#upList .s{font-weight:700}
+#upList .t{font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#upWrap{flex:1;display:flex;flex-direction:column;min-height:0}
+#upWrap h3{padding:14px 16px 0}
+#qrSide{display:flex;gap:12px;align-items:center}
+#qrSide .qrbig{padding:8px;border-radius:10px}
+#qrSide p{margin:0;font-size:14px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+#ticker{position:absolute;left:0;right:0;bottom:0;z-index:4;background:linear-gradient(transparent,#000c);padding:30px 20px 12px;font-size:18px;pointer-events:none}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal .box{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:22px;width:min(560px,100%);max-height:92vh;overflow:auto;display:grid;gap:14px}
+.modal label{display:grid;gap:6px;font-weight:500}
+.modal .help{font-size:14px;color:var(--dim);font-weight:400}
+.chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px}
+.chk input{width:24px;height:24px}
+
+/* ---------- GUEST (PHONE) ---------- */
+#guest{max-width:640px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+#guest header{padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:2px solid var(--line)}
+#guest header .logo{font-size:20px;flex:1}
+#gNow{margin:14px 16px 0;padding:14px;border-radius:16px;background:var(--panel)}
+#gNow .who{font-family:Bungee;color:var(--hot);font-size:20px}
+#banner{margin:12px 16px 0;padding:14px;border-radius:16px;background:var(--gold);color:#221a00;font-weight:700;font-size:18px;text-align:center}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:14px 16px 0}
+.tabs button{background:var(--panel);border-radius:12px}
+.tabs button.on{background:var(--hot);color:#fff}
+.pane{padding:16px;display:grid;gap:14px;align-content:start}
+.searchRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.results{display:grid;gap:10px}
+.res{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:8px;text-align:left;width:100%}
+.res img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
+.res .t{font-weight:500;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.res .c{font-size:13px;color:var(--dim)}
+.card{background:var(--panel);border-radius:16px;padding:14px;display:grid;gap:10px}
+.card h3{font-size:16px}
+.q{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.q li{background:var(--panel);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center}
+.q li.mine{outline:2px solid var(--mint)}
+.q .n{font-family:Bungee;color:var(--gold)}
+.q .s{font-weight:700}
+.q .t{font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.steps{margin:0;padding-left:20px;color:var(--dim);font-size:15px}
+.preview{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+.preview img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
+
+/* ---------- JOIN ---------- */
+#join{max-width:440px;margin:0 auto;padding:40px 20px;display:grid;gap:16px;text-align:center}
+#join .logo{font-size:32px}
+#joinCode{text-transform:uppercase;text-align:center;font-family:Bungee;font-size:28px;letter-spacing:4px}
+
+@media (max-width:900px){#stage{grid-template-columns:1fr;grid-template-rows:minmax(240px,56vh) auto}#side{border-left:0;border-top:2px solid var(--line)}#host{height:auto;min-height:100vh}}
+</style>
+</head>
+<body>
+
+<!-- ================= HOST / TV ================= -->
+<div id="host" class="hide">
+  <header>
+    <div class="logo">Karaoke<b>Queue</b></div>
+    <div class="muted">Room <span class="code" id="hCode">------</span></div>
+    <div class="sp"></div>
+    <div class="muted" id="hConn"><span class="dot"></span>Connecting…</div>
+    <div class="ctl">
+      <button id="hPause" class="small">Pause</button>
+      <button id="hSkip" class="small">Skip</button>
+      <button id="hWide" class="small">Hide list</button>
+      <button id="hFull" class="small">Full screen</button>
+      <button id="hSet" class="small">Settings</button>
+    </div>
+  </header>
+  <div id="stage">
+    <div id="playerBox">
+      <div id="ytWrap"><div id="yt"></div></div>
+      <div id="vmWrap"></div>
+      <div id="ticker" class="hide"></div>
+
+      <div class="over" id="ovStart">
+        <div class="logo" style="font-size:clamp(34px,5vw,64px)">Karaoke<b>Queue</b></div>
+        <p class="song muted">Guests scan a code with their phone to add songs. Songs play here, in turn.</p>
+        <button class="hot" id="startBtn" style="font-size:24px;padding:18px 36px">Start the party</button>
+        <p class="muted" style="font-size:14px">Tapping start lets the TV play sound automatically.</p>
+      </div>
+
+      <div class="over hide" id="ovIdle">
+        <div class="big">Who's singing?</div>
+        <div class="qrbig" id="qrBig"></div>
+        <div class="song">Scan with your phone camera to add a song</div>
+        <div class="muted" id="idleUrl"></div>
+      </div>
+
+      <div class="over hide" id="ovNext">
+        <div class="muted" style="font-size:22px;text-transform:uppercase;letter-spacing:2px">Next up</div>
+        <div class="big" id="nxWho"></div>
+        <div class="song" id="nxSong"></div>
+        <div class="count" id="nxCount"></div>
+        <div class="row">
+          <button class="hot" id="nxGo">Start now</button>
+          <button id="nxSkip">Skip this song</button>
+        </div>
+      </div>
+    </div>
+
+    <aside id="side">
+      <section id="nowCard">
+        <h3>Now singing</h3>
+        <div class="who" id="nowWho">—</div>
+        <div class="t" id="nowT"></div>
+      </section>
+      <div id="upWrap">
+        <h3>Up next <span id="upCount" class="muted"></span></h3>
+        <ul id="upList"></ul>
+      </div>
+      <section id="qrSide">
+        <div class="qrbig" id="qrSmall"></div>
+        <div>
+          <p><b>Scan to add a song</b></p>
+          <p class="muted">or open <span id="joinUrl"></span> and enter code</p>
+          <p class="code" id="hCode2"></p>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div class="modal hide" id="setModal">
+  <div class="box">
+    <h2>Settings</h2>
+    <label>Host PIN
+      <input id="sPin" inputmode="numeric" maxlength="6">
+      <span class="help">Anyone with this PIN can skip, pause and remove songs from their phone (Host tab).</span>
+    </label>
+    <label class="chk"><input type="checkbox" id="sFair"> Fair rotation (everyone gets a turn before anyone sings twice)</label>
+    <label>Songs each person can have waiting
+      <select id="sMax"><option>1</option><option>2</option><option>3</option><option>5</option><option value="99">No limit</option></select>
+    </label>
+    <label>"Next up" countdown between songs (seconds)
+      <select id="sGap"><option>5</option><option>10</option><option>15</option><option>20</option><option value="0">Wait for host to press Start</option></select>
+    </label>
+    <label>YouTube API key (optional)
+      <input id="sKey" placeholder="Paste key to turn on in-app song search" autocomplete="off">
+      <span class="help">Without a key, guests paste YouTube links (works fine). With a free key, guests can search inside the app (about 100 searches a day). See the setup guide.</span>
+    </label>
+    <div class="ctl">
+      <button id="sClear" class="ghost">Clear the queue</button>
+      <button id="sNewRoom" class="ghost">New room code</button>
+    </div>
+    <div class="ctl" style="justify-content:flex-end">
+      <button id="sClose" class="hot">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= GUEST / PHONE ================= -->
+<div id="guest" class="hide">
+  <header>
+    <div class="logo">Karaoke<b>Queue</b></div>
+    <div class="muted" style="font-size:14px"><span class="dot" id="gDot"></span><span id="gConn">Connecting…</span></div>
+  </header>
+  <div id="gNow"><span class="muted">Now singing</span><div class="who" id="gNowWho">—</div><div id="gNowT" class="muted"></div></div>
+  <div id="banner" class="hide"></div>
+  <div class="tabs">
+    <button data-tab="add" class="on">Add song</button>
+    <button data-tab="queue">Queue</button>
+    <button data-tab="hostT">Host</button>
+  </div>
+
+  <div class="pane" id="tab-add">
+    <div class="muted" style="font-size:14px">Singing as <b id="gName"></b> · <a href="#" id="gRename">change</a></div>
+    <div id="searchBox" class="card">
+      <h3>Search for a song</h3>
+      <div class="searchRow"><input id="q" placeholder="Song or artist" enterkeyhint="search"><button class="hot" id="qGo">Search</button></div>
+      <div class="muted" style="font-size:13px" id="qNote"></div>
+    </div>
+    <div class="results" id="results"></div>
+    <div class="card">
+      <h3>Or paste a YouTube link</h3>
+      <div class="searchRow"><input id="link" placeholder="https://youtu.be/..." inputmode="url"><button id="pasteBtn">Paste</button></div>
+      <div id="linkPrev"></div>
+      <ol class="steps" id="linkHelp">
+        <li>Tap <b>Find on YouTube</b> below (it searches "<i>song</i> karaoke").</li>
+        <li>Pick a video, tap <b>Share</b>, then <b>Copy link</b>.</li>
+        <li>Come back here and tap <b>Paste</b>.</li>
+      </ol>
+      <a id="ytFind" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener"><button class="ghost" style="width:100%">Find on YouTube</button></a>
+    </div>
+  </div>
+
+  <div class="pane hide" id="tab-queue">
+    <ul class="q" id="gQueue"></ul>
+    <p class="muted" id="gQEmpty">No songs waiting. Be the first!</p>
+  </div>
+
+  <div class="pane hide" id="tab-hostT">
+    <div class="card" id="pinCard">
+      <h3>Host controls</h3>
+      <p class="muted" style="margin:0">Enter the host PIN (shown in Settings on the TV).</p>
+      <div class="searchRow"><input id="gPin" inputmode="numeric" placeholder="PIN"><button class="hot" id="gPinGo">Unlock</button></div>
+    </div>
+    <div class="card hide" id="ctlCard">
+      <h3>Remote control</h3>
+      <div class="ctl">
+        <button class="hot" data-cmd="pause">Pause</button>
+        <button class="mint" data-cmd="play">Play</button>
+        <button data-cmd="skip">Skip song</button>
+        <button data-cmd="restart">Restart song</button>
+      </div>
+      <p class="muted" style="margin:0;font-size:14px">In the Queue tab you can now move any song to the front or remove it.</p>
+      <a href="#" id="gLock">Lock host controls</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal hide" id="nameModal">
+  <div class="box">
+    <h2>What's your name?</h2>
+    <p class="muted" style="margin:0">It shows on the TV when it's your turn.</p>
+    <input id="nameIn" maxlength="20" placeholder="Your name" autocomplete="nickname" enterkeyhint="done">
+    <button class="hot" id="nameGo">Let's sing</button>
+  </div>
+</div>
+
+<!-- ================= JOIN ================= -->
+<div id="join" class="hide">
+  <div class="logo">Karaoke<b>Queue</b></div>
+  <p class="muted">Enter the room code shown on the TV.</p>
+  <input id="joinCode" maxlength="6" autocomplete="off" autocapitalize="characters">
+  <button class="hot" id="joinGo">Join</button>
+  <a href="./">Or host a party on this screen</a>
+</div>
+
+<div id="toast" class="toast hide"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ================= shared ================= */
+const $ = id => document.getElementById(id);
+const P = new URLSearchParams(location.search);
+// Free public relay (ntfy.sh) passes messages between the TV and phones. A local test relay is allowed only on localhost.
+const RELAY = (location.hostname === 'localhost' && P.get('relay')) || 'https://ntfy.sh/';
+const PRE = 'karaokeq-v1-';
+const BASE = location.origin + location.pathname;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('kq_'+k); return v == null ? d : JSON.parse(v) }catch(e){ return d } },
+  set(k, v){ try{ localStorage.setItem('kq_'+k, JSON.stringify(v)) }catch(e){} }
+};
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function uid(n){ const a = crypto.getRandomValues(new Uint8Array(n)); let s=''; for (const x of a) s += ALPHA[x % ALPHA.length]; return s; }
+const CID = store.get('cid') || (() => { const c = uid(10); store.set('cid', c); return c; })();
+const thumb = (p, v) => p === 'yt' ? 'https://i.ytimg.com/vi/' + v + '/mqdefault.jpg' : '';
+let toastT;
+function toast(msg, ms){ const t = $('toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), ms || 3500); }
+
+function connect(room, onMsg, onStatus){
+  let es, alive = false;
+  const open = () => {
+    es = new EventSource(RELAY + PRE + room + '/sse');
+    es.onopen = () => { alive = true; onStatus(true); };
+    es.onmessage = e => {
+      try{
+        const m = JSON.parse(e.data);
+        if (m.event && m.event !== 'message') return;
+        if (typeof m.message !== 'string') return;
+        onMsg(JSON.parse(m.message));
+      }catch(err){}
+    };
+    es.onerror = () => {
+      onStatus(false);
+      if (es.readyState === 2){ setTimeout(open, 3000); }
+    };
+  };
+  open();
+  return { close(){ es && es.close(); } };
+}
+async function send(room, obj){
+  const body = JSON.stringify(obj);
+  for (let i = 0; i < 4; i++){
+    try{
+      const r = await fetch(RELAY + PRE + room, { method:'POST', body });
+      if (r.ok) return true;
+      await sleep(r.status === 429 ? 4000*(i+1) : 1500*(i+1));
+    }catch(e){ await sleep(1500*(i+1)); }
+  }
+  return false;
+}
+function parseLink(u){
+  u = (u || '').trim(); if (!u) return null;
+  if (/^[\w-]{11}$/.test(u)) return { p:'yt', v:u };
+  let m = u.match(/(?:youtube\.com\/(?:watch\?(?:[^ ]*&)?v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([\w-]{11})/i);
+  if (m) return { p:'yt', v:m[1] };
+  m = u.match(/vimeo\.com\/(?:video\/|channels\/[\w-]+\/)?(\d{5,12})/i);
+  if (m) return { p:'vm', v:m[1] };
+  return null;
+}
+async function fetchTitle(p, v){
+  const url = p === 'yt' ? 'https://www.youtube.com/watch?v=' + v : 'https://vimeo.com/' + v;
+  try{
+    const r = await fetch('https://noembed.com/embed?url=' + encodeURIComponent(url));
+    const j = await r.json();
+    if (j && j.title) return { t:j.title, img:j.thumbnail_url || thumb(p, v) };
+  }catch(e){}
+  return { t: p === 'yt' ? 'YouTube video' : 'Vimeo video', img: thumb(p, v) };
+}
+function qr(el, text, size){
+  el.innerHTML = '';
+  if (window.QRCode) new QRCode(el, { text, width:size, height:size, colorDark:'#0e0c16', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M });
+  else el.textContent = text;
+}
+
+/* ================= HOST ================= */
+function host(){
+  $('host').classList.remove('hide');
+  const saved = store.get('host', null);
+  const S = Object.assign({
+    room: uid(6), pin: String(1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000)),
+    songs: [], sung: {}, now: null,
+    fair: true, max: 3, gap: 10, key: ''
+  }, saved || {});
+  if (S.now){ S.now.top = Date.now(); S.songs.push(S.now); S.now = null; }
+  let phase = 'start';          // start | idle | next | playing | paused
+  let pending = null, countT = null, ytP = null, vmP = null, ytReady = false, conn;
+  const save = () => store.set('host', S);
+  const guestUrl = () => BASE + '?room=' + S.room;
+
+  function ordered(){
+    const pinned = S.songs.filter(x => x.top).sort((a,b) => b.top - a.top);
+    const rest = S.songs.filter(x => !x.top).sort((a,b) => a.a - b.a);
+    if (!S.fair) return pinned.concat(rest);
+    const seen = {};
+    const keyed = rest.map(x => {
+      const k = x.s.toLowerCase().trim();
+      seen[k] = (seen[k] || 0) + 1;
+      return { x, n: (S.sung[k] || 0) + seen[k] - 1 };
+    });
+    keyed.sort((p, q) => (p.n - q.n) || (p.x.a - q.x.a));
+    return pinned.concat(keyed.map(k => k.x));
+  }
+
+  /* --- relay --- */
+  let bT = null, lastB = 0;
+  function broadcast(){
+    if (bT) return;
+    bT = setTimeout(() => {
+      bT = null; lastB = Date.now();
+      const sh = x => x && [x.id, x.v, x.p, x.t.slice(0, 60), x.s.slice(0, 20), x.c];
+      const msg = { t:'st', h:1, ph:phase, now: sh(S.now || pending), q: ordered().slice(0, 30).map(sh), n:S.songs.length, k:S.key || '' };
+      while (JSON.stringify(msg).length > 3800 && msg.q.length) msg.q.pop();
+      send(S.room, msg);
+    }, Math.max(400, lastB + 1500 - Date.now()));
+  }
+  function reply(to, ok, msg){ send(S.room, { t:'ack', h:1, to, ok, msg }); }
+
+  function onMsg(d){
+    if (!d || d.h) return;
+    if (d.t === 'hi'){ broadcast(); return; }
+    if (d.t === 'add' && d.song){
+      const s = d.song;
+      if (!/^[\w-]{5,12}$/.test(s.v) || !['yt','vm'].includes(s.p) || !s.id) return;
+      if (S.songs.some(x => x.id === s.id) || (S.now && S.now.id === s.id)) return;
+      const name = String(s.s || 'Guest').slice(0, 20).trim() || 'Guest';
+      if (S.songs.some(x => x.v === s.v)) return reply(d.f, false, 'That song is already in the queue.');
+      const mine = S.songs.filter(x => x.c === d.f).length;
+      if (mine >= S.max) return reply(d.f, false, 'You already have ' + mine + ' song' + (mine > 1 ? 's' : '') + ' waiting. Add more after you sing!');
+      S.songs.push({ id:String(s.id).slice(0, 16), v:s.v, p:s.p, t:String(s.t || 'Song').slice(0, 100), s:name, c:String(d.f).slice(0, 16), a:Date.now(), top:0 });
+      save(); render(); broadcast();
+      toast(name + ' added a song');
+      if (phase === 'idle') next();
+      return;
+    }
+    if (d.t === 'del'){
+      const i = S.songs.findIndex(x => x.id === d.id && (x.c === d.f || d.pin === S.pin));
+      if (i >= 0){ S.songs.splice(i, 1); save(); render(); broadcast(); }
+      return;
+    }
+    if (d.t === 'cmd'){
+      if (String(d.pin) !== S.pin) return reply(d.f, false, 'Wrong host PIN.');
+      if (d.c === 'check') return reply(d.f, true, 'pin-ok');
+      if (d.c === 'skip') skip();
+      else if (d.c === 'pause') pause(true);
+      else if (d.c === 'play') pause(false);
+      else if (d.c === 'restart') restart();
+      else if (d.c === 'top'){ const x = S.songs.find(x => x.id === d.id); if (x){ x.top = Date.now(); save(); render(); broadcast(); } }
+    }
+  }
+  function setConn(ok){ $('hConn').innerHTML = '<span class="dot' + (ok ? ' on' : '') + '"></span>' + (ok ? 'Live' : 'Reconnecting…'); }
+  function startRoom(){
+    conn && conn.close();
+    conn = connect(S.room, onMsg, setConn);
+    $('hCode').textContent = $('hCode2').textContent = S.room;
+    $('joinUrl').textContent = (BASE + '?join').replace(/^https?:\/\//, '');
+    $('idleUrl').textContent = 'or open ' + (BASE + '?join').replace(/^https?:\/\//, '') + ' and enter ' + S.room;
+    qr($('qrSmall'), guestUrl(), 110);
+    qr($('qrBig'), guestUrl(), 280);
+  }
+
+  /* --- players --- */
+  window.onYouTubeIframeAPIReady = () => {
+    ytP = new YT.Player('yt', {
+      width:'100%', height:'100%',
+      playerVars:{ autoplay:1, playsinline:1, rel:0, fs:0 },
+      events:{
+        onReady(){ ytReady = true; },
+        onStateChange(e){
+          if (e.data === 0 && pending === null && S.now && S.now.p === 'yt') next();
+          if (e.data === 1 && phase !== 'playing'){ phase = 'playing'; ui(); broadcast(); }
+          if (e.data === 2 && phase === 'playing'){ phase = 'paused'; ui(); broadcast(); }
+        },
+        onError(e){ if (S.now && S.now.p === 'yt'){ const why = [101,150].includes(e.data) ? "the owner doesn't allow it to play outside YouTube" : "it isn't available"; toast('Skipped "' + S.now.t + '": ' + why, 6000); next(); } }
+      }
+    });
+  };
+  const ytTag = document.createElement('script'); ytTag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(ytTag);
+  const vmTag = document.createElement('script'); vmTag.src = 'https://player.vimeo.com/api/player.js'; document.head.appendChild(vmTag);
+
+  function stopAll(){
+    try{ ytP && ytReady && ytP.stopVideo(); }catch(e){}
+    if (vmP){ try{ vmP.destroy(); }catch(e){} vmP = null; }
+    $('vmWrap').innerHTML = '';
+  }
+  function play(song){
+    stopAll();
+    S.now = song; pending = null; phase = 'playing'; save();
+    if (song.p === 'yt'){
+      $('ytWrap').classList.remove('hide');
+      const go = () => { if (ytReady) ytP.loadVideoById(song.v); else setTimeout(go, 400); };
+      go();
+    } else {
+      $('ytWrap').classList.add('hide');
+      const f = document.createElement('iframe');
+      f.src = 'https://player.vimeo.com/video/' + song.v + '?autoplay=1';
+      f.allow = 'autoplay; fullscreen';
+      $('vmWrap').appendChild(f);
+      const hook = () => {
+        if (!window.Vimeo) return setTimeout(hook, 400);
+        vmP = new Vimeo.Player(f);
+        vmP.on('ended', () => { if (S.now && S.now.id === song.id) next(); });
+        vmP.on('error', () => { toast('Skipped "' + song.t + '": it can\'t be played here', 6000); next(); });
+      };
+      hook();
+    }
+    ui(); render(); broadcast();
+  }
+  function next(){
+    clearInterval(countT);
+    stopAll();
+    S.now = null;
+    const list = ordered();
+    if (!list.length){ pending = null; phase = 'idle'; save(); ui(); render(); broadcast(); return; }
+    const song = list[0];
+    S.songs = S.songs.filter(x => x.id !== song.id);
+    const k = song.s.toLowerCase().trim(); S.sung[k] = (S.sung[k] || 0) + 1;
+    pending = song; phase = 'next'; save();
+    $('nxWho').textContent = song.s;
+    $('nxSong').textContent = song.t;
+    let n = S.gap;
+    $('nxCount').textContent = n > 0 ? n : '';
+    if (n > 0) countT = setInterval(() => { n--; $('nxCount').textContent = n; if (n <= 0){ clearInterval(countT); play(pending); } }, 1000);
+    ui(); render(); broadcast();
+    setTimeout(() => $('nxGo').focus(), 50);
+  }
+  function skip(){
+    if (phase === 'next' && pending){ clearInterval(countT); pending = null; next(); }
+    else if (phase === 'playing' || phase === 'paused') next();
+  }
+  function pause(on){
+    if (phase !== 'playing' && phase !== 'paused') return;
+    try{
+      if (S.now.p === 'yt') on ? ytP.pauseVideo() : ytP.playVideo();
+      else if (vmP) on ? vmP.pause() : vmP.play();
+    }catch(e){}
+    phase = on ? 'paused' : 'playing'; ui(); broadcast();
+  }
+  function restart(){
+    try{ if (S.now.p === 'yt') ytP.seekTo(0, true); else if (vmP) vmP.setCurrentTime(0); }catch(e){}
+  }
+
+  /* --- UI --- */
+  function ui(){
+    $('ovStart').classList.toggle('hide', phase !== 'start');
+    $('ovIdle').classList.toggle('hide', phase !== 'idle');
+    $('ovNext').classList.toggle('hide', phase !== 'next');
+    $('hPause').textContent = phase === 'paused' ? 'Play' : 'Pause';
+  }
+  function render(){
+    const cur = S.now || pending;
+    $('nowWho').textContent = cur ? cur.s : '—';
+    $('nowT').textContent = cur ? cur.t : 'Nobody yet';
+    const list = ordered();
+    $('upCount').textContent = list.length ? '(' + list.length + ')' : '';
+    $('upList').innerHTML = list.length
+      ? list.map((x, i) => '<li><span class="n">' + (i + 1) + '</span><div><div class="s">' + esc(x.s) + '</div><div class="t">' + esc(x.t) + '</div></div></li>').join('')
+      : '<li><span></span><div class="muted">Queue is empty. Scan the code below!</div></li>';
+    const tk = $('ticker');
+    if (list.length && (phase === 'playing' || phase === 'paused')){ tk.classList.remove('hide'); tk.innerHTML = 'Up next: <b>' + esc(list[0].s) + '</b> · ' + esc(list[0].t); }
+    else tk.classList.add('hide');
+  }
+
+  $('startBtn').onclick = () => { phase = 'idle'; ui(); next(); };
+  $('nxGo').onclick = () => { clearInterval(countT); if (pending) play(pending); };
+  $('nxSkip').onclick = () => { clearInterval(countT); pending = null; next(); };
+  $('hSkip').onclick = skip;
+  $('hPause').onclick = () => pause(phase === 'playing');
+  $('hWide').onclick = () => { const w = $('stage').classList.toggle('wide'); $('hWide').textContent = w ? 'Show list' : 'Hide list'; };
+  $('hFull').onclick = () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen && d.documentElement.requestFullscreen().catch(() => {}); };
+  $('hSet').onclick = () => {
+    $('sPin').value = S.pin; $('sFair').checked = S.fair; $('sMax').value = String(S.max); $('sGap').value = String(S.gap); $('sKey').value = S.key;
+    $('setModal').classList.remove('hide'); $('sPin').focus();
+  };
+  $('sClose').onclick = () => {
+    S.pin = ($('sPin').value.replace(/\D/g, '') || S.pin).slice(0, 6);
+    S.fair = $('sFair').checked; S.max = +$('sMax').value; S.gap = +$('sGap').value; S.key = $('sKey').value.trim();
+    save(); render(); broadcast(); $('setModal').classList.add('hide');
+  };
+  $('sClear').onclick = () => { S.songs = []; S.sung = {}; save(); render(); broadcast(); toast('Queue cleared'); };
+  $('sNewRoom').onclick = () => { S.room = uid(6); save(); startRoom(); toast('New room code: ' + S.room); };
+
+  startRoom(); ui(); render();
+}
+
+/* ================= GUEST ================= */
+function guest(room){
+  $('guest').classList.remove('hide');
+  let name = store.get('name', '');
+  let pin = store.get('pin_' + room, '');
+  let st = null, lastBanner = '', waiting = {};
+  const askName = () => { $('nameIn').value = name; $('nameModal').classList.remove('hide'); setTimeout(() => $('nameIn').focus(), 50); };
+  $('nameGo').onclick = () => { const v = $('nameIn').value.trim().slice(0, 20); if (!v) return; name = v; store.set('name', v); $('gName').textContent = v; $('nameModal').classList.add('hide'); };
+  $('nameIn').onkeydown = e => { if (e.key === 'Enter') $('nameGo').click(); };
+  $('gRename').onclick = e => { e.preventDefault(); askName(); };
+  if (!name) askName(); else $('gName').textContent = name;
+
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    ['add', 'queue', 'hostT'].forEach(t => $('tab-' + t).classList.toggle('hide', t !== b.dataset.tab));
+  });
+
+  let gotState = false;
+  const conn = connect(room, d => {
+    if (!d || !d.h) return;
+    if (d.t === 'st'){ gotState = true; st = d; renderG(); }
+    if (d.t === 'ack' && d.to === CID){
+      if (d.msg === 'pin-ok'){ unlocked(true); toast('Host controls unlocked'); }
+      else if (!d.ok){ toast(d.msg, 5000); if (/PIN/.test(d.msg)){ pin = ''; store.set('pin_' + room, ''); unlocked(false); } }
+    }
+  }, ok => {
+    $('gDot').classList.toggle('on', ok && gotState);
+    $('gConn').textContent = ok ? (gotState ? 'Connected' : 'Looking for TV…') : 'Reconnecting…';
+    if (ok) hello();
+  });
+  let helloN = 0;
+  function hello(){ send(room, { t:'hi', f:CID }); helloN++; setTimeout(() => { if (!gotState && helloN < 6) hello(); else if (!gotState) $('gConn').textContent = 'TV not found. Check the code.'; }, 5000); }
+
+  function renderG(){
+    $('gDot').classList.add('on'); $('gConn').textContent = 'Connected';
+    const now = st.now;
+    $('gNowWho').textContent = now ? now[4] : '—';
+    $('gNowT').textContent = now ? (st.ph === 'next' ? 'Getting ready: ' : '') + now[3] + (st.ph === 'paused' ? ' (paused)' : '') : 'Nobody yet. Add a song!';
+    const q = st.q || [];
+    $('gQEmpty').classList.toggle('hide', q.length > 0);
+    $('gQueue').innerHTML = q.map((x, i) => {
+      const mine = x[5] === CID;
+      const acts = (mine || pin ? '<button class="small ghost" data-del="' + esc(x[0]) + '">Remove</button>' : '') + (pin && i > 0 ? '<button class="small" data-top="' + esc(x[0]) + '">Play next</button>' : '');
+      return '<li class="' + (mine ? 'mine' : '') + '"><span class="n">' + (i + 1) + '</span><div><div class="s">' + esc(x[4]) + (mine ? ' <span class="sing">you</span>' : '') + '</div><div class="t">' + esc(x[3]) + '</div></div><div class="acts">' + acts + '</div></li>';
+    }).join('') + (st.n > q.length ? '<li><span></span><div class="muted">+' + (st.n - q.length) + ' more</div><span></span></li>' : '');
+    // confirm my pending adds
+    for (const id in waiting){ const pos = q.findIndex(x => x[0] === id); if (pos >= 0){ toast('Added! You are #' + (pos + 1) + ' in line.'); delete waiting[id]; } }
+    // banner
+    let b = '';
+    if (now && now[5] === CID) b = st.ph === 'next' ? "Get the mic, you're on!" : "You're singing now. Go for it!";
+    else if (q[0] && q[0][5] === CID) b = "You're up next! Get ready.";
+    $('banner').textContent = b; $('banner').classList.toggle('hide', !b);
+    if (b && b !== lastBanner && navigator.vibrate) try{ navigator.vibrate([200, 100, 200]); }catch(e){}
+    lastBanner = b;
+    $('qNote').textContent = st.k ? '' : 'Search inside the app is off for this party. Paste a YouTube link below instead.';
+    $('searchBox').classList.toggle('hide', !st.k);
+  }
+
+  $('gQueue').onclick = e => {
+    const d = e.target.closest('[data-del]'), t = e.target.closest('[data-top]');
+    if (d){ send(room, { t:'del', id:d.dataset.del, f:CID, pin }); d.disabled = true; d.textContent = 'Removing…'; }
+    if (t){ send(room, { t:'cmd', c:'top', id:t.dataset.top, f:CID, pin }); t.disabled = true; t.textContent = 'Moving…'; }
+  };
+
+  async function addSong(p, v, title){
+    if (!name){ askName(); return; }
+    if (!st){ toast('Still looking for the TV…'); return; }
+    const id = uid(8);
+    waiting[id] = 1;
+    toast('Sending to the TV…', 15000);
+    const ok = await send(room, { t:'add', f:CID, song:{ id, p, v, t:title, s:name } });
+    if (!ok){ delete waiting[id]; toast("Couldn't reach the TV. Try again."); return; }
+    setTimeout(() => { if (waiting[id]){ delete waiting[id]; toast("The TV didn't answer. Is it still on?", 5000); } }, 20000);
+  }
+
+  // search (only if host set an API key)
+  const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+  async function search(){
+    const q = $('q').value.trim(); if (!q || !st || !st.k) return;
+    $('results').innerHTML = '<p class="muted">Searching…</p>';
+    try{
+      const u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=12&q=' + encodeURIComponent(/karaoke/i.test(q) ? q : q + ' karaoke') + '&key=' + encodeURIComponent(st.k);
+      const r = await fetch(u); const j = await r.json();
+      if (j.error) throw new Error(j.error.message);
+      const items = (j.items || []).filter(i => i.id && i.id.videoId);
+      $('results').innerHTML = items.length ? items.map(i => {
+        const t = decode(i.snippet.title), c = decode(i.snippet.channelTitle);
+        return '<button class="res" data-v="' + esc(i.id.videoId) + '" data-t="' + esc(t) + '"><img loading="lazy" alt="" src="' + esc(thumb('yt', i.id.videoId)) + '"><div><div class="t">' + esc(t) + '</div><div class="c">' + esc(c) + ' · tap to add</div></div></button>';
+      }).join('') : '<p class="muted">No results. Try different words.</p>';
+    }catch(e){
+      $('results').innerHTML = '<p class="muted">Search isn\'t working right now (daily limit may be used up). Paste a YouTube link below instead.</p>';
+    }
+  }
+  $('qGo').onclick = search;
+  $('q').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); $('q').blur(); search(); } };
+  $('results').onclick = e => { const b = e.target.closest('.res'); if (b){ addSong('yt', b.dataset.v, b.dataset.t); b.disabled = true; b.style.opacity = .5; } };
+
+  // paste link
+  let linkTimer;
+  async function showLink(){
+    const L = parseLink($('link').value);
+    const box = $('linkPrev');
+    if (!$('link').value.trim()){ box.innerHTML = ''; return; }
+    if (!L){ box.innerHTML = '<p class="muted" style="margin:0">That doesn\'t look like a YouTube or Vimeo link.</p>'; return; }
+    box.innerHTML = '<p class="muted" style="margin:0">Checking…</p>';
+    const info = await fetchTitle(L.p, L.v);
+    box.innerHTML = '<div class="preview">' + (info.img ? '<img alt="" src="' + esc(info.img) + '">' : '<span></span>') + '<div><b>' + esc(info.t) + '</b></div></div><button class="hot" id="linkAdd" style="width:100%;margin-top:10px">Add to queue</button>';
+    $('linkAdd').onclick = () => { addSong(L.p, L.v, info.t); $('link').value = ''; box.innerHTML = ''; };
+  }
+  $('link').oninput = () => { clearTimeout(linkTimer); linkTimer = setTimeout(showLink, 300); };
+  $('pasteBtn').onclick = async () => {
+    try{ const t = await navigator.clipboard.readText(); $('link').value = t; showLink(); }
+    catch(e){ $('link').focus(); toast('Long-press the box and choose Paste'); }
+  };
+  $('q').oninput = () => { $('ytFind').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(($('q').value.trim() || '') + ' karaoke'); };
+
+  // host controls
+  function unlocked(on){ $('pinCard').classList.toggle('hide', on); $('ctlCard').classList.toggle('hide', !on); if (st) renderG(); }
+  $('gPinGo').onclick = () => { const v = $('gPin').value.replace(/\D/g, ''); if (!v) return; pin = v; store.set('pin_' + room, v); send(room, { t:'cmd', c:'check', f:CID, pin }); };
+  $('gLock').onclick = e => { e.preventDefault(); pin = ''; store.set('pin_' + room, ''); unlocked(false); };
+  document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => { send(room, { t:'cmd', c:b.dataset.cmd, f:CID, pin }); toast('Sent: ' + b.textContent); });
+  if (pin) unlocked(true);
+}
+
+/* ================= JOIN ================= */
+function join(){
+  $('join').classList.remove('hide');
+  const go = () => { const c = $('joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length === 6) location.href = BASE + '?room=' + c; else toast('The code has 6 letters and numbers'); };
+  $('joinGo').onclick = go;
+  $('joinCode').onkeydown = e => { if (e.key === 'Enter') go(); };
+  $('joinCode').focus();
+}
+
+const room = (P.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+if (room) guest(room);
+else if (P.has('join')) join();
+else host();
+}
+</script>
+</body>
+</html>
