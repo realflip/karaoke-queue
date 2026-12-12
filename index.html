@@ -63,7 +63,7 @@ a{color:var(--mint)}
 #upWrap{flex:1;display:flex;flex-direction:column;min-height:0}
 #upWrap h3{padding:14px 16px 0}
 #qrSide{display:flex;gap:12px;align-items:center}
-#qrSide .qrbig{padding:8px;border-radius:10px}
+#qrSide .qrbig{padding:8px;border-radius:10px;flex:none}
 #qrSide p{margin:0;font-size:14px}
 .ctl{display:flex;gap:8px;flex-wrap:wrap}
 #ticker{position:absolute;left:0;right:0;bottom:0;z-index:4;background:linear-gradient(transparent,#000c);padding:30px 20px 12px;font-size:18px;pointer-events:none}
@@ -242,6 +242,7 @@ a{color:var(--mint)}
         <li>Pick a video, tap <b>Share</b>, then <b>Copy link</b>.</li>
         <li>Come back here and tap <b>Paste</b>.</li>
       </ol>
+      <p class="muted" style="margin:0;font-size:14px">Tip: some big karaoke channels block their videos from playing outside YouTube. If you pick one, the app tells you, so just choose another version.</p>
       <a id="ytFind" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener"><button class="ghost" style="width:100%">Find on YouTube</button></a>
     </div>
   </div>
@@ -361,6 +362,8 @@ async function fetchTitle(p, v){
     const r = await fetch('https://noembed.com/embed?url=' + encodeURIComponent(url));
     const j = await r.json();
     if (j && j.title) return { t:j.title, img:j.thumbnail_url || thumb(p, v) };
+    if (j && /^(401|403)/.test(j.error || '')) return { t:'', img:thumb(p, v), blocked:true };
+    if (j && /^404/.test(j.error || '')) return { t:'', img:'', missing:true };
   }catch(e){}
   return { t: p === 'yt' ? 'YouTube video' : 'Vimeo video', img: thumb(p, v) };
 }
@@ -686,6 +689,8 @@ function guest(room){
     if (!L){ box.innerHTML = '<p class="muted" style="margin:0">That doesn\'t look like a YouTube or Vimeo link.</p>'; return; }
     box.innerHTML = '<p class="muted" style="margin:0">Checking…</p>';
     const info = await fetchTitle(L.p, L.v);
+    if (info.blocked){ box.innerHTML = '<p style="margin:0;color:var(--gold)"><b>This video can\'t play outside YouTube</b> (its owner blocks it). Please pick a different version of the song.</p>'; return; }
+    if (info.missing){ box.innerHTML = '<p class="muted" style="margin:0">That video doesn\'t exist or is private.</p>'; return; }
     box.innerHTML = '<div class="preview">' + (info.img ? '<img alt="" src="' + esc(info.img) + '">' : '<span></span>') + '<div><b>' + esc(info.t) + '</b></div></div><button class="hot" id="linkAdd" style="width:100%;margin-top:10px">Add to queue</button>';
     $('linkAdd').onclick = () => { addSong(L.p, L.v, info.t); $('link').value = ''; box.innerHTML = ''; };
   }

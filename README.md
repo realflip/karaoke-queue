@@ -38,6 +38,6 @@ It's free. The free daily allowance covers about 100 searches per day; when it r
 
 ## Good to know
 - **Ads:** YouTube videos may show ads, just like on YouTube. If the TV's browser is signed in to a YouTube Premium account, videos play without ads.
-- Some videos are blocked by their owners from playing outside YouTube. The app skips those automatically and says so on screen. Karaoke channels like Sing King and KaraFun generally allow it.
+- Some videos are blocked by their owners from playing outside YouTube. The app skips those automatically and says so on screen. Some big karaoke channels (for example Sing King and KaraFun) block this for many of their videos. When a guest pastes a blocked video, the app warns them right away so they can pick another version.
 - Vimeo links work too (no ads), but there's little karaoke on Vimeo.
 - Messages between the phones and the TV go through **ntfy.sh**, a free public message relay. Only song titles, video IDs and first names are sent.
