@@ -159,6 +159,33 @@ a{color:var(--mint)}
 .tuner .needle{position:absolute;top:-6px;width:4px;height:28px;background:#fff;border-radius:2px;left:50%;transition:left .08s}
 .wheel{font-family:Bungee;font-size:20px;text-align:center;padding:16px;border-radius:14px;background:#0b0a12;min-height:80px;display:flex;align-items:center;justify-content:center}
 
+/* ---------- avatars, hype, teams, challenges ---------- */
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--line);flex:none;display:inline-block;vertical-align:middle;border:2px solid var(--line)}
+.av.big{width:clamp(90px,12vw,170px);height:clamp(90px,12vw,170px);border:5px solid var(--hot);box-shadow:0 0 40px #ff3d7f88}
+.av.mid{width:72px;height:72px;border:3px solid var(--gold)}
+.avTxt{display:inline-flex;align-items:center;justify-content:center;font-family:Bungee;color:#fff;background:var(--hot);font-size:13px}
+.av.big.avTxt{font-size:60px}.av.mid.avTxt{font-size:30px}
+.q .av,.lb .av{width:30px;height:30px;border-width:1px}
+#upList .av{width:26px;height:26px;border-width:1px}
+#hype{position:absolute;left:16px;top:16px;bottom:16px;width:22px;border-radius:12px;background:#0008;border:2px solid #ffffff30;z-index:6;overflow:hidden}
+#hype i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,var(--mint),var(--gold),var(--hot));transition:height .3s}
+#hype b{position:absolute;left:0;right:0;top:2px;text-align:center;font-size:9px;color:#fff;writing-mode:vertical-rl;margin:auto}
+#encore{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:8;pointer-events:none}
+#encore div{font-family:Bungee;font-size:clamp(60px,12vw,170px);color:var(--gold);text-shadow:0 0 30px var(--hot),0 0 60px var(--hot);animation:encore 2.6s ease-out forwards}
+@keyframes encore{0%{transform:scale(.2) rotate(-8deg);opacity:0}15%{transform:scale(1.15) rotate(3deg);opacity:1}70%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1.4);opacity:0}}
+.challenge{background:var(--gold);color:#221a00;border-radius:16px;padding:12px 20px;font-weight:700;font-size:clamp(18px,2.2vw,30px);transform:rotate(-2deg);box-shadow:0 8px 30px #0008;max-width:800px}
+.challenge small{display:block;font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:.7}
+#teamBar{display:flex;gap:10px;font-family:Bungee;font-size:16px}
+#teamBar span{padding:2px 10px;border-radius:10px}
+.t0{background:#ff3d7f33;color:#ff8fb3}.t1{background:#3d9bff33;color:#8fc4ff}
+.tag.t0{background:var(--hot);color:#fff}.tag.t1{background:#3d9bff;color:#fff}
+.teamPick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.teamPick button.on.t0{background:var(--hot);color:#fff}.teamPick button.on.t1{background:#3d9bff;color:#fff}
+.hypeRow{height:14px;border-radius:8px;background:#0b0a12;overflow:hidden}
+.hypeRow i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--gold),var(--hot));transition:width .3s}
+.reacts.cool button{opacity:.35}
+.me{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+
 /* ---------- JOIN ---------- */
 #join{max-width:440px;margin:0 auto;padding:40px 20px;display:grid;gap:16px;text-align:center}
 #join .logo{font-size:32px}
@@ -184,6 +211,7 @@ a{color:var(--mint)}
     <div class="logo">Karaoke<b>Queue</b></div>
     <div class="muted">Room <span class="code" id="hCode">------</span></div>
     <div id="themeBar"></div>
+    <div id="teamBar" class="hide"></div>
     <div class="sp"></div>
     <div class="muted" id="hConn"><span class="dot"></span>Connecting…</div>
     <div class="ctl">
@@ -201,6 +229,8 @@ a{color:var(--mint)}
       <div id="vmWrap"></div>
       <div id="ticker" class="hide"></div>
       <div id="fx"></div>
+      <div id="hype" class="hide"><i></i><b>HYPE</b></div>
+      <div id="encore"></div>
 
       <div class="over" id="ovStart">
         <div class="logo" style="font-size:clamp(34px,5vw,64px)">Karaoke<b>Queue</b></div>
@@ -218,8 +248,10 @@ a{color:var(--mint)}
 
       <div class="over hide" id="ovNext">
         <div class="lbl" id="nxLbl">Next up</div>
+        <div id="nxAv"></div>
         <div class="big" id="nxWho"></div>
         <div class="song" id="nxSong"></div>
+        <div id="nxCh"></div>
         <div class="count" id="nxCount"></div>
         <div class="row">
           <button class="hot" id="nxGo">Start now</button>
@@ -229,8 +261,10 @@ a{color:var(--mint)}
 
       <div class="over hide" id="ovRes">
         <div class="lbl">Give it up for</div>
+        <div id="rsAv"></div>
         <div class="big" id="rsWho"></div>
         <div class="song muted" id="rsSong"></div>
+        <div class="song" id="rsTeam"></div>
         <div class="stars" id="rsStars"></div>
         <div class="resGrid">
           <div><b id="rsScore">–</b><span>Performance score</span></div>
@@ -288,6 +322,11 @@ a{color:var(--mint)}
     <label class="chk"><input type="checkbox" id="sFair"> Fair rotation (everyone gets a turn before anyone sings twice)</label>
     <label class="chk"><input type="checkbox" id="sRes"> Show the score screen after each song</label>
     <label class="chk"><input type="checkbox" id="sSfx"> Drumroll and cymbal sounds when a singer is introduced</label>
+    <label>Challenge cards (dares on the intro screen)
+      <select id="sCh"><option value="0">Off</option><option value="3">Sometimes (about 1 in 3 songs)</option><option value="1">Every song</option></select>
+    </label>
+    <label class="chk"><input type="checkbox" id="sTb"> Team battle (guests pick a team; teams take turns)</label>
+    <div class="searchRow" style="grid-template-columns:1fr 1fr"><input id="sT0" maxlength="16" placeholder="Team 1 name"><input id="sT1" maxlength="16" placeholder="Team 2 name"></div>
     <label>Songs each person can have waiting
       <select id="sMax"><option>1</option><option>2</option><option>3</option><option>5</option><option value="99">No limit</option></select>
     </label>
@@ -333,7 +372,8 @@ a{color:var(--mint)}
   </div>
 
   <div class="pane" id="tab-add">
-    <div class="muted" style="font-size:14px">Singing as <b id="gName"></b> · <a href="#" id="gRename">change</a></div>
+    <div class="muted" style="font-size:14px">Singing as <b id="gName"></b> · <a href="#" id="gRename">change name or photo</a></div>
+    <div class="card hide" id="teamCard"><h3>Pick your team</h3><div class="teamPick" id="teamPick"></div></div>
     <label class="card" style="gap:6px"><b>Duet? Singing with (optional)</b><input id="duet" maxlength="20" placeholder="Partner's name"></label>
     <div id="searchBox" class="card">
       <h3>Search for a song</h3>
@@ -362,8 +402,10 @@ a{color:var(--mint)}
   <div class="pane hide" id="tab-live">
     <div class="card">
       <h3>Cheer them on</h3>
+      <div class="muted" style="font-size:13px">Hype meter: fill it up together for an ENCORE!</div>
+      <div class="hypeRow"><i id="gHype"></i></div>
       <div class="reacts" id="reacts"></div>
-      <p class="muted" style="margin:0;font-size:13px">Your reactions float across the TV.</p>
+      <p class="muted" style="margin:0;font-size:13px" id="rNote">Your reactions float across the TV. Up to 5 every 10 seconds.</p>
     </div>
     <div class="card" id="rateCard">
       <h3 id="rateTitle">Rate the performance</h3>
@@ -404,6 +446,10 @@ a{color:var(--mint)}
   </div>
 
   <div class="pane hide" id="tab-stats">
+    <div class="card hide" id="recapCard"><h3>Party recap</h3><p class="muted" style="margin:0">That's a wrap! Save the recap image and share it in your group chat.</p><img id="recapImg" alt="Party recap" style="width:100%;border-radius:12px"><button class="hot" id="recapShare">Share or save the image</button></div>
+    <div class="card" id="meCard"><h3>Your night</h3><div class="me"><span id="meAv"></span><div id="meTxt" class="muted">Sing a song to see your stats here.</div></div><div class="tiles" id="meTiles"></div></div>
+    <div class="card hide" id="teamScore"></div>
+    <h3>Tonight</h3>
     <div class="tiles" id="gTiles"></div>
     <h3>Leaderboard</h3>
     <ul class="lb" id="gLb"></ul>
@@ -437,6 +483,8 @@ a{color:var(--mint)}
     <h2>What's your name?</h2>
     <p class="muted" style="margin:0">It shows on the TV when it's your turn.</p>
     <input id="nameIn" maxlength="20" placeholder="Your name" autocomplete="nickname" enterkeyhint="done">
+    <div class="me"><img id="avPrev" class="av mid hide" alt=""><div style="display:grid;gap:6px"><button type="button" class="ghost" id="avBtn">Add a selfie (optional)</button><span class="muted" style="font-size:13px">Your face shows on the TV when it's your turn.</span></div></div>
+    <input type="file" id="avFile" accept="image/*" capture="user" class="hide">
     <button class="hot" id="nameGo">Let's sing</button>
   </div>
 </div>
@@ -456,10 +504,11 @@ a{color:var(--mint)}
 {
 /* ================= config ================= */
 // Host password check (SHA-256 of 'karaokeq|' + password). Ask Claude to change the password.
-const HOST_HASH = '34c400a94e610bd7811456e7eae984e8add97df5fedaff5fd15a78472b3a6a30';
+const HOST_HASH = '4d970f6e857a447b2182fa188154a0680363c17a3fee11a6f96e6313dd9b5924';
 // Firebase Realtime Database for messages. Empty = use the free ntfy.sh relay (slower, rate-limited).
 const FIREBASE = { databaseURL: 'https://karaoke-queue-2228e-default-rtdb.firebaseio.com', projectId: 'karaoke-queue-2228e' };
 const EMOJI = ['👏','🔥','😂','❤️','🎉','🤯'];
+const CHALLENGES = ['Sing it like an opera singer','Sing it like a robot','Whisper the first chorus','Dance the whole time','Sing it like a cowboy','Point at someone every chorus','Turn it into a sad ballad','Get the whole room clapping along','Sing it like a pirate','Hands behind your back the whole song','Sing it like a news anchor','Do a dramatic movie-trailer intro first','Sing one verse in a funny accent','Pick a backup dancer from the crowd','Sing it like a lullaby','Strike a pose at the end of every line','Sing it with your eyes closed','Sing it like the final of a talent show','Make up one line of your own','Sing it like an angry chef'];
 
 /* ================= shared ================= */
 const $ = id => document.getElementById(id);
@@ -510,13 +559,14 @@ function fbTransport(room){
       R.child('in').remove().finally(() => R.child('in').on('child_added', s => { const m = s.val(); s.ref.remove(); try{ onMsg(m); }catch(e){ console.error(e); } }));
     },
     publishState(st){ R.child('state').set(clean(st)); },
-    publishBook(b){ R.child('book').set(clean(b)); },
+    publishKey(k, v){ R.child(k).set(clean(v)); },
     ack(to, m){ R.child('ack/' + to).set(clean(Object.assign({ ts:Date.now() }, m))); },
-    guestListen(onState, onAck, onBook, onStatus){
+    guestListen(onState, onAck, onKey, onStatus){
       status(onStatus);
       R.child('state').on('value', s => { const v = s.val(); if (v) onState(v); });
       R.child('ack/' + CID).on('value', s => { const v = s.val(); if (v && v.ts > t0) onAck(v); });
-      R.child('book').on('value', s => onBook(s.val() || []));
+      R.child('book').on('value', s => onKey('book', s.val() || []));
+      R.child('av').on('value', s => onKey('av', s.val() || {}));
     },
     toHost(m){ return R.child('in').push(clean(Object.assign({ f:CID }, m))).then(() => true, () => false); }
   };
@@ -550,12 +600,12 @@ function localBus(room){
   return { limit:0, sub(onMsg, onStatus){ ch.onmessage = e => onMsg(e.data); setTimeout(() => onStatus(true), 50); }, async pub(o){ ch.postMessage(clean(o)); return true; } };
 }
 function busTransport(room, bus, slow){
-  let lastState = null, lastBook = null, hiT = null;
+  let lastState = null, keys = {}, hiT = null;
   const trim = st => {
     if (!bus.limit) return st;
     const s = clean(st);
     const size = () => JSON.stringify(s).length;
-    if (size() > bus.limit){ s.lb = (s.lb || []).slice(0, 5); }
+    if (size() > bus.limit){ s.lb = (s.lb || []).slice(0, 5); delete s.ps; delete s.aw; }
     while (size() > bus.limit && s.q && s.q.length) s.q.pop();
     return s;
   };
@@ -564,20 +614,20 @@ function busTransport(room, bus, slow){
     hostListen(onMsg, onStatus){
       bus.sub(d => {
         if (!d || d.h) return;
-        if (d.t === 'hi'){ clearTimeout(hiT); hiT = setTimeout(() => { if (lastState) bus.pub(Object.assign({ t:'st', h:1 }, trim(lastState))); if (lastBook && !bus.limit) bus.pub({ t:'book', h:1, b:lastBook }); }, 600); return; }
+        if (d.t === 'hi'){ clearTimeout(hiT); hiT = setTimeout(() => { if (lastState) bus.pub(Object.assign({ t:'st', h:1 }, trim(lastState))); if (!bus.limit) for (const k in keys) bus.pub({ t:'k', h:1, k, v:keys[k] }); }, 600); return; }
         onMsg(d);
       }, onStatus);
     },
     publishState(st){ lastState = st; bus.pub(Object.assign({ t:'st', h:1 }, trim(st))); },
-    publishBook(b){ lastBook = b; if (!bus.limit) bus.pub({ t:'book', h:1, b }); },
+    publishKey(k, v){ keys[k] = v; if (!bus.limit) bus.pub({ t:'k', h:1, k, v }); },
     ack(to, m){ bus.pub(Object.assign({ t:'ack', h:1, to }, m)); },
-    guestListen(onState, onAck, onBook, onStatus){
+    guestListen(onState, onAck, onKey, onStatus){
       let got = false, n = 0;
       const hello = () => { bus.pub({ t:'hi', f:CID }); if (!got && ++n < 6) setTimeout(hello, 5000); };
       bus.sub(d => {
         if (!d || !d.h) return;
         if (d.t === 'st'){ got = true; onState(d); }
-        else if (d.t === 'book') onBook(d.b || []);
+        else if (d.t === 'k') onKey(d.k, d.v);
         else if (d.t === 'ack' && d.to === CID) onAck(d);
       }, ok => { onStatus(ok); if (ok && !got) hello(); });
     },
@@ -611,16 +661,20 @@ function qr(el, text, size){
   if (window.QRCode) new QRCode(el, { text, width:size, height:size, colorDark:'#0e0c16', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M });
   else el.textContent = text;
 }
+function avHtml(img, name, cls){
+  if (img && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img)) return '<img class="' + cls + '" alt="" src="' + img + '">';
+  return '<span class="' + cls + ' avTxt">' + esc((name || '?').trim().charAt(0).toUpperCase()) + '</span>';
+}
 function starStr(avg){ const n = Math.round(avg || 0); return '★'.repeat(n) + '<i>' + '★'.repeat(5 - n) + '</i>'; }
 function tilesHtml(st){
   st = st || {};
-  const T = [[st.songs || 0, 'songs sung'], [st.singers || 0, 'singers'], [st.mins || '0 min', 'singing time'], [st.wait || '–', 'avg wait'], [st.sph || '–', 'songs per hour'], [st.reacts || 0, 'reactions'], [st.crowd ? st.crowd + '★' : '–', 'avg crowd rating'], [st.skips != null ? st.skips + '%' : '–', 'skipped']];
+  const T = [[st.songs || 0, 'songs sung'], [st.singers || 0, 'singers'], [st.mins || '0 min', 'singing time'], [st.wait || '–', 'avg wait'], [st.sph || '–', 'songs per hour'], [st.reacts || 0, 'reactions'], [st.crowd ? st.crowd + '★' : '–', 'avg crowd rating'], [st.skips != null ? st.skips + '%' : '–', 'skipped'], [st.enc || 0, 'encores']];
   return T.map(t => '<div class="tile"><b>' + esc(t[0]) + '</b><span>' + t[1] + '</span></div>').join('');
 }
-function lbHtml(lb){
-  lb = lb || [];
+function lbHtml(lb, av){
+  lb = lb || []; av = av || {};
   if (!lb.length) return '<li><span></span><span class="muted">No singers yet</span><span></span></li>';
-  return lb.map((x, i) => '<li><span class="n">' + (i + 1) + '</span><span><b>' + esc(x.s) + '</b> <span class="muted" style="font-size:13px">' + x.n + ' song' + (x.n > 1 ? 's' : '') + ' · ' + (x.r || 0) + ' reactions</span></span><span class="sc">' + (x.sc != null ? x.sc : '–') + '</span></li>').join('');
+  return lb.map((x, i) => '<li><span class="n">' + (i + 1) + '</span><span>' + avHtml(av[x.c], x.s, 'av') + ' <b>' + esc(x.s) + '</b> <span class="muted" style="font-size:13px">' + x.n + ' song' + (x.n > 1 ? 's' : '') + ' · ' + (x.r || 0) + ' reactions</span></span><span class="sc">' + (x.sc != null ? x.sc : '–') + '</span></li>').join('');
 }
 
 /* ================= HOST PASSWORD GATE ================= */
@@ -644,14 +698,15 @@ async function host(){
   const S = Object.assign({
     room: uid(6), pin: String(1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000)),
     songs: [], sung: {}, now: null, log: [], started: Date.now(),
-    fair: true, max: 3, gap: 10, key: '', zoom: 'auto', theme: '', res: true, sfx: true
+    fair: true, max: 3, gap: 10, key: '', zoom: 'auto', theme: '', res: true, sfx: true, av: {}, ch: 3, tb: false, tn: ['Red team', 'Blue team']
   }, saved || {});
-  if (!S.log) S.log = [];
+  if (!S.log) S.log = []; if (!S.av) S.av = {}; if (!S.tn) S.tn = ['Red team', 'Blue team']; if (S.ch == null) S.ch = 3;
   if (S.now){ S.now.top = Date.now(); delete S.now.start; S.songs.push(S.now); S.now = null; }
   let book = store.get('book', {});   // v -> {p,t,plays,best,last}
   let phase = 'start';                 // start | idle | next | playing | paused | results
   let pending = null, countT = null, resT = null, ytP = null, vmP = null, ytReady = false, T = null;
   let lastDone = null;                 // log entry shown on the results screen / open for rating
+  let hype = 0, encored = false, awShown = null; const rx = {};
   const save = () => store.set('host', S);
   const guestUrl = () => BASE + '?room=' + S.room;
 
@@ -666,7 +721,15 @@ async function host(){
       return { x, n: (S.sung[k] || 0) + seen[k] - 1 };
     });
     keyed.sort((p, q) => (p.n - q.n) || (p.x.a - q.x.a));
-    return pinned.concat(keyed.map(k => k.x));
+    let list = keyed.map(k => k.x);
+    if (S.tb){   // team battle: teams take turns
+      const A = list.filter(x => x.tm !== 1), B = list.filter(x => x.tm === 1), out = [], done = [0, 0];
+      S.log.forEach(e => { if (!e.skipped) done[e.tm === 1 ? 1 : 0]++; });
+      let t = done[0] <= done[1] ? 0 : 1;
+      while (A.length || B.length){ const src = t ? B : A; out.push(src.length ? src.shift() : (t ? A : B).shift()); t = 1 - t; }
+      list = out;
+    }
+    return pinned.concat(list);
   }
 
   /* --- scoring & stats --- */
@@ -695,12 +758,23 @@ async function host(){
     };
     const by = {};
     L.forEach(e => [e.s, e.d].filter(Boolean).forEach(nm => {
-      const k = nm.toLowerCase(); const b = by[k] || (by[k] = { s:nm, n:0, r:0, scores:[] });
+      const k = nm.toLowerCase(); const b = by[k] || (by[k] = { s:nm, n:0, r:0, scores:[] }); if (nm === e.s) b.c = e.c;
       b.n++; b.r += e.reacts || 0; const p = perf(e); if (p != null) b.scores.push(p);
     }));
-    const lb = Object.values(by).map(b => ({ s:b.s, n:b.n, r:b.r, sc: b.scores.length ? Math.round(b.scores.reduce((a, c) => a + c, 0) / b.scores.length) : null }))
+    const lb = Object.values(by).map(b => ({ s:b.s, c:b.c || null, n:b.n, r:b.r, sc: b.scores.length ? Math.round(b.scores.reduce((a, c) => a + c, 0) / b.scores.length) : null }))
       .sort((a, b) => ((b.sc ?? -1) - (a.sc ?? -1)) || (b.n - a.n) || (b.r - a.r)).slice(0, 10);
-    return { st, lb };
+    const tp = [0, 0];
+    L.forEach(e => { const p = perf(e); tp[e.tm === 1 ? 1 : 0] += (p != null ? p : 50) + (e.enc ? 25 : 0); });
+    const ps = {};
+    L.forEach(e => {
+      if (!e.c) return; const m = ps[e.c] || (ps[e.c] = { n:0, sc:[], best:null, vo:null, re:0, enc:0 });
+      m.n++; m.re += e.reacts || 0; if (e.enc) m.enc++;
+      const p = perf(e); if (p != null){ m.sc.push(p); m.best = Math.max(m.best || 0, p); }
+      if (e.voice) m.vo = Math.max(m.vo || 0, e.voice.score);
+    });
+    Object.values(ps).forEach(m => { m.avg = m.sc.length ? Math.round(m.sc.reduce((a, b) => a + b, 0) / m.sc.length) : null; delete m.sc; });
+    st.enc = L.filter(e => e.enc).length;
+    return { st, lb, tp, ps };
   }
   function awards(){
     const L = S.log.filter(e => !e.skipped);
@@ -711,7 +785,7 @@ async function host(){
     const fav = [...lb].sort((a, b) => b.r - a.r)[0];
     if (fav && fav.r) A.push(['❤️', 'Crowd favourite', fav.s, fav.r + ' reactions from the crowd']);
     const most = [...lb].sort((a, b) => b.n - a.n)[0];
-    if (most) A.push(['🎤', 'Marathon singer', most.s, most.n + ' songs tonight']);
+    if (most) A.push(['🎤', 'Marathon singer', most.s, most.n + (most.n === 1 ? ' song' : ' songs') + ' tonight']);
     const voice = L.filter(e => e.voice).sort((a, b) => b.voice.score - a.voice.score)[0];
     if (voice) A.push(['🎯', 'Golden voice', who(voice), 'Voice score ' + voice.voice.score + ' on "' + voice.t.slice(0, 40) + '"']);
     const hype = [...L].sort((a, b) => (b.reacts || 0) - (a.reacts || 0))[0];
@@ -721,6 +795,8 @@ async function host(){
     if (dd) A.push(['🎲', 'Roulette daredevil', dd[0], dd[1] + ' roulette song' + (dd[1] > 1 ? 's' : '')]);
     const duets = L.filter(e => e.d && perf(e) != null).sort((a, b) => perf(b) - perf(a))[0];
     if (duets) A.push(['👯', 'Dynamic duo', who(duets), 'Best duet, score ' + perf(duets)]);
+    if (S.tb){ const { tp } = stats(); const w = tp[0] === tp[1] ? -1 : (tp[0] > tp[1] ? 0 : 1); A.push(['⚔️', 'Team battle', w < 0 ? "It's a tie!" : S.tn[w] + ' wins!', S.tn[0] + ' ' + tp[0] + ' : ' + tp[1] + ' ' + S.tn[1]]); }
+    const enc = L.filter(e => e.enc); if (enc.length) A.push(['🎆', 'Encore club', enc.map(who).slice(0, 3).join(', '), enc.length + ' encore' + (enc.length > 1 ? 's' : '') + ' tonight']);
     const { st } = stats();
     A.push(['📊', 'The party in numbers', st.songs + ' songs', st.singers + ' singers · ' + st.mins + ' of singing · ' + st.reacts + ' reactions']);
     return A;
@@ -732,23 +808,24 @@ async function host(){
     if (bT || !T) return;
     bT = setTimeout(() => {
       bT = null; lastB = Date.now();
-      const sh = x => x && { id:x.id, v:x.v, p:x.p, t:x.t.slice(0, 70), s:x.s, d:x.d || '', c:x.c, r:x.r ? 1 : 0 };
+      const sh = x => x && { id:x.id, v:x.v, p:x.p, t:x.t.slice(0, 70), s:x.s, d:x.d || '', c:x.c, r:x.r ? 1 : 0, tm:x.tm || 0, ch:x.ch || '' };
       const cur = S.now || pending;
       const rt = S.now && (phase === 'playing' || phase === 'paused') ? S.now : lastDone;
-      const { st, lb } = stats();
+      const { st, lb, tp, ps } = stats();
       T.publishState({
         ph:phase, now: sh(cur) || null, q: ordered().slice(0, 30).map(sh), n:S.songs.length, k:S.key || '', th:S.theme || '',
         rate: rt ? { id:rt.id, s:who(rt), c:rt.c } : null,
-        last: lastDone ? { id:lastDone.id, s:who(lastDone), t:lastDone.t.slice(0, 70), sc:perf(lastDone), cr:crowdAvg(lastDone), vo:lastDone.voice ? lastDone.voice.score : null, re:lastDone.reacts || 0 } : null,
-        st, lb, ts:Date.now()
+        last: lastDone ? { id:lastDone.id, s:who(lastDone), t:lastDone.t.slice(0, 70), sc:perf(lastDone), cr:crowdAvg(lastDone), vo:lastDone.voice ? lastDone.voice.score : null, re:lastDone.reacts || 0, enc:lastDone.enc ? 1 : 0 } : null,
+        st, lb, ps, tb: S.tb ? { n:S.tn, p:tp } : null, hy:Math.round(hype), aw:awShown, ts:Date.now()
       });
     }, Math.max(T && T.slow ? 400 : 150, lastB + (T && T.slow ? 1500 : 300) - Date.now()));
   }
   function publishBook(){
     if (!T) return;
     const list = Object.entries(book).map(([v, b]) => ({ v, p:b.p, t:b.t.slice(0, 80), n:b.plays, b:b.best ?? null })).sort((a, b) => b.n - a.n).slice(0, 300);
-    T.publishBook(list);
+    T.publishKey('book', list);
   }
+  function publishAv(){ if (T) T.publishKey('av', S.av); }
   function reply(to, ok, msg){ T && T.ack(to, { ok, msg }); }
 
   /* --- incoming --- */
@@ -762,7 +839,7 @@ async function host(){
       if (S.songs.some(x => x.v === s.v)) return reply(d.f, false, 'That song is already in the queue.');
       const mine = S.songs.filter(x => x.c === d.f).length;
       if (mine >= S.max) return reply(d.f, false, 'You already have ' + mine + ' song' + (mine > 1 ? 's' : '') + ' waiting. Add more after you sing!');
-      S.songs.push({ id:String(s.id).slice(0, 16), v:s.v, p:s.p, t:String(s.t || 'Song').slice(0, 100), s:name, d:String(s.d || '').slice(0, 20).trim(), r:s.r ? 1 : 0, c:String(d.f).slice(0, 16), a:Date.now(), top:0 });
+      S.songs.push({ id:String(s.id).slice(0, 16), v:s.v, p:s.p, t:String(s.t || 'Song').slice(0, 100), s:name, d:String(s.d || '').slice(0, 20).trim(), r:s.r ? 1 : 0, tm:s.tm === 1 ? 1 : 0, c:String(d.f).slice(0, 16), a:Date.now(), top:0 });
       save(); render(); broadcast();
       toast(name + (s.r ? ' spun the roulette!' : ' added a song'));
       if (phase === 'idle') next();
@@ -770,10 +847,26 @@ async function host(){
     }
     if (d.t === 'react'){
       const e = EMOJI[d.e | 0]; if (!e) return;
+      const now = Date.now(), q = rx[d.f] || (rx[d.f] = []);
+      while (q.length && now - q[0] > 10000) q.shift();
+      if (q.length >= 5) return;            // each guest: at most 5 reactions every 10 seconds
+      q.push(now);
       floatEmoji(e, String(d.n || '').slice(0, 12));
       const tgt = (phase === 'playing' || phase === 'paused') ? S.now : (phase === 'results' ? lastDone : null);
-      if (tgt){ tgt.reacts = (tgt.reacts || 0) + 1; if (phase === 'results') $('rsReact').textContent = tgt.reacts; save(); broadcast(); }
+      if (tgt){
+        tgt.rx = tgt.rx || {}; tgt.rx[d.f] = (tgt.rx[d.f] || 0) + 1;
+        if (tgt.rx[d.f] <= 15) tgt.reacts = (tgt.reacts || 0) + 1;   // each guest counts at most 15 per song
+        if (phase === 'results') $('rsReact').textContent = tgt.reacts;
+        if (tgt === S.now && tgt.c !== d.f) bumpHype(tgt.rx[d.f] === 1 ? 6 : 3);
+        save(); broadcast();
+      }
       return;
+    }
+    if (d.t === 'av'){
+      const img = String(d.img || '');
+      if (img && (img.length > 30000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img))) return;
+      if (img) S.av[d.f] = img; else delete S.av[d.f];
+      save(); publishAv(); render(); return;
     }
     if (d.t === 'rate'){
       const n = Math.max(1, Math.min(5, d.n | 0));
@@ -819,7 +912,7 @@ async function host(){
     qr($('qrBig'), guestUrl(), 280);
     T = await makeTransport(S.room);
     T.hostListen(onMsg, setConn);
-    broadcast(); publishBook();
+    broadcast(); publishBook(); publishAv();
   }
 
   /* --- effects --- */
@@ -832,6 +925,17 @@ async function host(){
     s.style.setProperty('--rot', (Math.random() * 40 - 20) + 'deg');
     box.appendChild(s); setTimeout(() => s.remove(), 3300);
   }
+  function bumpHype(n){
+    hype = Math.min(100, hype + n); drawHype();
+    if (hype >= 100 && !encored && S.now){ encored = true; S.now.enc = 1; save(); encore(); }
+  }
+  function drawHype(){ document.querySelector('#hype i').style.height = hype + '%'; }
+  function encore(){
+    const box = $('encore'); box.innerHTML = '<div>ENCORE!</div>'; setTimeout(() => box.innerHTML = '', 2700);
+    for (let i = 0; i < 24; i++) setTimeout(() => floatEmoji(['🎉','🔥','⭐','👏'][i % 4]), i * 70);
+    drumroll(.8); toast(who(S.now) + ' earned an ENCORE! +25 points', 5000); broadcast();
+  }
+  setInterval(() => { if (hype > 0){ hype = Math.max(0, hype - 3); drawHype(); } }, 1000);
   let AC = null;
   function audio(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); }catch(e){} return AC; }
   function noise(ac, dur){ const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; return s; }
@@ -875,6 +979,7 @@ async function host(){
   function play(song){
     stopAll(); clearInterval(countT);
     song.start = Date.now(); song.reacts = song.reacts || 0; song.ratings = song.ratings || {};
+    hype = 0; encored = !!song.enc; drawHype();
     S.now = song; pending = null; phase = 'playing'; save();
     if (song.p === 'yt'){
       $('ytWrap').classList.remove('hide');
@@ -923,6 +1028,8 @@ async function host(){
     }
     $('rsWho').textContent = who(e);
     $('rsSong').textContent = e.t;
+    $('rsAv').innerHTML = avHtml(S.av[e.c], e.s, 'av big');
+    $('rsTeam').innerHTML = (e.enc ? '<span class="tag gold" style="font-size:20px">ENCORE!</span> ' : '') + (S.tb ? '<span class="tag ' + (e.tm === 1 ? 't1' : 't0') + '" style="font-size:20px">+' + ((perf(e) ?? 50) + (e.enc ? 25 : 0)) + ' points for ' + esc(S.tn[e.tm === 1 ? 1 : 0]) + '</span>' : '') + (e.ch ? '<div class="muted" style="font-size:18px;margin-top:6px">Challenge: ' + esc(e.ch) + '</div>' : '');
     const c = crowdAvg(e), p = perf(e);
     $('rsStars').innerHTML = c ? starStr(c) : '<i>★★★★★</i>';
     $('rsScore').textContent = p != null ? p : '–';
@@ -939,7 +1046,11 @@ async function host(){
     const song = list[0];
     S.songs = S.songs.filter(x => x.id !== song.id);
     const k = song.s.toLowerCase().trim(); S.sung[k] = (S.sung[k] || 0) + 1;
-    pending = song; phase = 'next'; save();
+    pending = song; phase = 'next';
+    if (song.ch == null) song.ch = S.ch && Math.random() < 1 / S.ch ? CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)] : '';
+    save();
+    $('nxCh').innerHTML = song.ch ? '<div class="challenge"><small>Challenge card</small>' + esc(song.ch) + '</div>' : '';
+    $('nxAv').innerHTML = avHtml(S.av[song.c], song.s, 'av big');
     $('nxLbl').textContent = song.r ? 'Roulette! Next up' : 'Next up';
     $('nxWho').textContent = who(song);
     $('nxSong').textContent = song.t;
@@ -978,7 +1089,7 @@ async function host(){
     const top = Object.entries(book).sort((a, b) => b[1].plays - a[1].plays).slice(0, 5);
     return '<div class="big" style="font-size:clamp(28px,4vw,52px);text-align:left">Tonight\'s stats</div>' +
       '<div class="tiles">' + tilesHtml(st) + '</div>' +
-      '<div class="cols"><div><h3 class="lbl" style="font-size:16px;margin-bottom:8px">Leaderboard</h3><ul class="lb">' + lbHtml(lb) + '</ul></div>' +
+      '<div class="cols"><div><h3 class="lbl" style="font-size:16px;margin-bottom:8px">Leaderboard</h3><ul class="lb">' + lbHtml(lb, S.av) + '</ul></div>' +
       '<div><h3 class="lbl" style="font-size:16px;margin-bottom:8px">All-time</h3><div class="tiles"><div class="tile"><b>' + (hist.length + 1) + '</b><span>parties</span></div><div class="tile"><b>' + allSongs + '</b><span>songs sung</span></div><div class="tile"><b>' + Object.keys(book).length + '</b><span>songs in songbook</span></div></div>' +
       '<h3 class="lbl" style="font-size:16px;margin:14px 0 8px">Most-sung songs</h3><ul class="lb">' + (top.length ? top.map((x, i) => '<li><span class="n">' + (i + 1) + '</span><span>' + esc(x[1].t) + '</span><span class="sc">' + x[1].plays + '×</span></li>').join('') : '<li><span></span><span class="muted">Nothing yet</span><span></span></li>') + '</ul></div></div>' +
       '<div class="row" style="justify-content:flex-start"><button class="hot" id="stClose">Close stats</button></div>';
@@ -991,13 +1102,15 @@ async function host(){
   function showAwards(){
     const A = awards();
     $('awardsBody').innerHTML = A.map((a, i) => '<div class="award" style="animation-delay:' + (i * .35) + 's"><div class="ic">' + a[0] + '</div><h3>' + esc(a[1]) + '</h3><div class="w">' + esc(a[2]) + '</div><div class="why">' + esc(a[3]) + '</div></div>').join('');
+    awShown = A.map(a => ({ i:a[0], h:a[1], w:a[2], y:a[3] })); broadcast();
     $('ovAwards').classList.remove('hide'); drumroll(1.5);
     $('setModal').classList.add('hide');
   }
   function newParty(){
     const { st } = stats();
     if (st.songs){ const h = store.get('history', []); h.push({ date:new Date().toLocaleDateString(), songs:st.songs, singers:st.singers, top:(stats().lb[0] || {}).s || '' }); store.set('history', h.slice(-100)); }
-    S.log = []; S.sung = {}; S.songs = []; S.started = Date.now(); S.room = uid(6); lastDone = null;
+    if (T) T.publishKey('av', {});   // remove faces from the old room
+    S.log = []; S.sung = {}; S.songs = []; S.started = Date.now(); S.room = uid(6); lastDone = null; awShown = null; S.av = {};
     save(); $('ovAwards').classList.add('hide'); phase = 'idle'; ui(); render(); startRoom();
     toast('New party! New room code: ' + S.room, 6000);
   }
@@ -1010,6 +1123,9 @@ async function host(){
     $('ovRes').classList.toggle('hide', phase !== 'results');
     $('hPause').textContent = phase === 'paused' ? 'Play' : 'Pause';
     $('themeBar').textContent = S.theme || '';
+    $('hype').classList.toggle('hide', !(phase === 'playing' || phase === 'paused'));
+    const tb = $('teamBar'); tb.classList.toggle('hide', !S.tb);
+    if (S.tb){ const { tp } = stats(); tb.innerHTML = '<span class="t0">' + esc(S.tn[0]) + ' ' + tp[0] + '</span><span class="t1">' + esc(S.tn[1]) + ' ' + tp[1] + '</span>'; }
   }
   function render(){
     const cur = S.now || pending;
@@ -1019,7 +1135,7 @@ async function host(){
     const list = ordered();
     $('upCount').textContent = list.length ? '(' + list.length + ')' : '';
     $('upList').innerHTML = list.length
-      ? list.map((x, i) => '<li><span class="n">' + (i + 1) + '</span><div><div class="s">' + esc(who(x)) + (x.r ? ' <span class="tag gold">roulette</span>' : '') + '</div><div class="t">' + esc(x.t) + '</div></div></li>').join('')
+      ? list.map((x, i) => '<li><span class="n">' + (i + 1) + '</span><div><div class="s">' + avHtml(S.av[x.c], x.s, 'av') + ' ' + esc(who(x)) + (S.tb ? ' <span class="tag ' + (x.tm === 1 ? 't1' : 't0') + '">' + esc(S.tn[x.tm === 1 ? 1 : 0]) + '</span>' : '') + (x.r ? ' <span class="tag gold">roulette</span>' : '') + '</div><div class="t">' + esc(x.t) + '</div></div></li>').join('')
       : '<li><span></span><div class="muted">Queue is empty. Scan the code below!</div></li>';
     const tk = $('ticker');
     if (list.length && (phase === 'playing' || phase === 'paused')){ tk.classList.remove('hide'); tk.innerHTML = 'Up next: <b>' + esc(who(list[0])) + '</b> · ' + esc(list[0].t); }
@@ -1040,6 +1156,7 @@ async function host(){
   $('hSet').onclick = () => {
     $('sTheme').value = S.theme || ''; $('sZoom').value = String(S.zoom || 'auto'); $('sPin').value = S.pin; $('sFair').checked = S.fair; $('sRes').checked = S.res !== false; $('sSfx').checked = S.sfx !== false;
     $('sMax').value = String(S.max); $('sGap').value = String(S.gap); $('sKey').value = S.key;
+    $('sCh').value = String(S.ch); $('sTb').checked = !!S.tb; $('sT0').value = S.tn[0]; $('sT1').value = S.tn[1];
     $('setModal').classList.remove('hide'); $('sTheme').focus();
   };
   $('sClose').onclick = () => {
@@ -1047,6 +1164,7 @@ async function host(){
     S.theme = $('sTheme').value.trim().slice(0, 40); S.zoom = $('sZoom').value; fit();
     S.fair = $('sFair').checked; S.res = $('sRes').checked; S.sfx = $('sSfx').checked;
     S.max = +$('sMax').value; S.gap = +$('sGap').value; S.key = $('sKey').value.trim();
+    S.ch = +$('sCh').value; S.tb = $('sTb').checked; S.tn = [$('sT0').value.trim() || 'Red team', $('sT1').value.trim() || 'Blue team'];
     save(); ui(); render(); broadcast(); $('setModal').classList.add('hide');
   };
   $('sAwards').onclick = showAwards;
@@ -1135,6 +1253,7 @@ async function guest(room){
   let name = store.get('name', '');
   let pin = store.get('pin_' + room, '');
   let st = null, lastBanner = '', waiting = {}, book = [], T = null, rated = store.get('rated_' + room, {});
+  let avs = {}, myTeam = store.get('team_' + room, -1), myAv = store.get('avatar', ''), given = store.get('given_' + room, 0), lastAw = '', recapUrl = '', recapBlob = null;
   const askName = () => { $('nameIn').value = name; $('nameModal').classList.remove('hide'); setTimeout(() => $('nameIn').focus(), 50); };
   $('nameGo').onclick = () => { const v = $('nameIn').value.trim().slice(0, 20); if (!v) return; name = v; store.set('name', v); $('gName').textContent = v; $('nameModal').classList.add('hide'); };
   $('nameIn').onkeydown = e => { if (e.key === 'Enter') $('nameGo').click(); };
@@ -1150,16 +1269,35 @@ async function guest(room){
   $('gHostBtn').onclick = () => showTab('hostT');
 
   const send = m => T ? T.toHost(m) : Promise.resolve(false);
+
+  // selfie avatar
+  function avPreview(){ const im = $('avPrev'); im.classList.toggle('hide', !myAv); if (myAv) im.src = myAv; $('avBtn').textContent = myAv ? 'Retake selfie' : 'Add a selfie (optional)'; }
+  $('avBtn').onclick = () => $('avFile').click();
+  $('avFile').onchange = async () => {
+    const f = $('avFile').files[0]; if (!f) return;
+    try{
+      const bmp = await createImageBitmap(f);
+      const c = document.createElement('canvas'); c.width = c.height = 160;
+      const s = Math.min(bmp.width, bmp.height);
+      c.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 160, 160);
+      myAv = c.toDataURL('image/jpeg', .72); store.set('avatar', myAv); avPreview();
+      send({ t:'av', img:myAv }); toast('Looking good! Your photo will show on the TV.');
+    }catch(e){ toast("Couldn't read that photo. Try another one."); }
+    $('avFile').value = '';
+  };
+  avPreview();
+  $('teamPick').onclick = e => { const b = e.target.closest('[data-tm]'); if (!b) return; myTeam = +b.dataset.tm; store.set('team_' + room, myTeam); renderG(); toast('Welcome to ' + b.dataset.n + '!'); };
   let gotState = false;
   T = await makeTransport(room);
   T.guestListen(d => { gotState = true; st = d; renderG(); }, d => {
     if (d.msg === 'pin-ok'){ unlocked(true); toast('Host controls unlocked'); }
     else if (!d.ok){ toast(d.msg, 5000); if (/PIN/.test(d.msg)){ pin = ''; store.set('pin_' + room, ''); unlocked(false); } }
-  }, b => { book = Array.isArray(b) ? b : Object.values(b || {}); renderBook(); }, ok => {
+  }, (k, v) => { if (k === 'book'){ book = Array.isArray(v) ? v : Object.values(v || {}); renderBook(); } else if (k === 'av'){ avs = v || {}; if (st) renderG(); } }, ok => {
     $('gDot').classList.toggle('on', ok && gotState);
     $('gConn').textContent = ok ? (gotState ? 'Connected' : 'Looking for TV…') : 'Reconnecting…';
   });
   setTimeout(() => { if (!gotState) $('gConn').textContent = 'TV not found. Check the code.'; }, 30000);
+  if (myAv) send({ t:'av', img:myAv });
 
   function renderG(){
     $('gDot').classList.add('on'); $('gConn').textContent = 'Connected';
@@ -1171,7 +1309,7 @@ async function guest(room){
     $('gQueue').innerHTML = q.map((x, i) => {
       const mine = x.c === CID;
       const acts = (mine || pin ? '<button class="small ghost" data-del="' + esc(x.id) + '">Remove</button>' : '') + (pin && i > 0 ? '<button class="small" data-top="' + esc(x.id) + '">Play next</button>' : '');
-      return '<li class="' + (mine ? 'mine' : '') + '"><span class="n">' + (i + 1) + '</span><div><div class="s">' + esc(who(x)) + (mine ? ' <span class="tag">you</span>' : '') + (x.r ? ' <span class="tag gold">roulette</span>' : '') + '</div><div class="t">' + esc(x.t) + '</div></div><div class="acts">' + acts + '</div></li>';
+      return '<li class="' + (mine ? 'mine' : '') + '"><span class="n">' + (i + 1) + '</span><div><div class="s">' + avHtml(avs[x.c], x.s, 'av') + ' ' + esc(who(x)) + (mine ? ' <span class="tag">you</span>' : '') + (x.r ? ' <span class="tag gold">roulette</span>' : '') + '</div><div class="t">' + esc(x.t) + '</div></div><div class="acts">' + acts + '</div></li>';
     }).join('') + (st.n > q.length ? '<li><span></span><div class="muted">+' + (st.n - q.length) + ' more</div><span></span></li>' : '');
     for (const id in waiting){ const pos = q.findIndex(x => x.id === id); if (pos >= 0){ toast('Added! You are #' + (pos + 1) + ' in line.'); delete waiting[id]; } }
     let b = '';
@@ -1193,8 +1331,67 @@ async function guest(room){
     if (scorer && (!now || now.id !== scoreId)) stopVoice(true);
     // stats
     $('gTiles').innerHTML = tilesHtml(st.st);
-    $('gLb').innerHTML = lbHtml(st.lb);
+    $('gLb').innerHTML = lbHtml(st.lb, avs);
+    $('gHype').style.width = (st.hy || 0) + '%';
+    // teams
+    const tb = st.tb;
+    $('teamCard').classList.toggle('hide', !tb); $('teamScore').classList.toggle('hide', !tb);
+    if (tb){
+      $('teamPick').innerHTML = [0, 1].map(i => '<button class="t' + i + (myTeam === i ? ' on' : '') + '" data-tm="' + i + '" data-n="' + esc(tb.n[i]) + '">' + esc(tb.n[i]) + ' · ' + tb.p[i] + '</button>').join('');
+      $('teamScore').innerHTML = '<h3>Team battle</h3><div class="teamPick"><div class="tile t0"><b>' + tb.p[0] + '</b><span>' + esc(tb.n[0]) + '</span></div><div class="tile t1"><b>' + tb.p[1] + '</b><span>' + esc(tb.n[1]) + '</span></div></div>';
+    }
+    // personal stats card
+    const me = (st.ps || {})[CID];
+    $('meAv').innerHTML = avHtml(myAv, name, 'av mid');
+    if (me){
+      const rank = (st.lb || []).findIndex(x => x.c === CID);
+      $('meTxt').innerHTML = '<b style="color:var(--ink);font-size:18px">' + esc(name) + '</b><br>' + (rank >= 0 ? '#' + (rank + 1) + ' on the leaderboard' : 'Not ranked yet') + (tb && myTeam >= 0 ? ' · ' + esc(tb.n[myTeam]) : '');
+      $('meTiles').innerHTML = [[me.n, 'songs sung'], [me.avg ?? '–', 'avg score'], [me.best ?? '–', 'best score'], [me.vo ?? '–', 'best voice score'], [me.re, 'reactions received'], [given, 'reactions given'], [me.enc, 'encores']].map(t => '<div class="tile"><b>' + esc(t[0]) + '</b><span>' + t[1] + '</span></div>').join('');
+    } else {
+      $('meTxt').innerHTML = '<b style="color:var(--ink);font-size:18px">' + esc(name) + '</b><br>Sing a song to see your stats here.';
+      $('meTiles').innerHTML = given ? '<div class="tile"><b>' + given + '</b><span>reactions given</span></div>' : '';
+    }
+    // recap image after the awards
+    $('recapCard').classList.toggle('hide', !st.aw);
+    if (st.aw && JSON.stringify(st.aw) !== lastAw){ lastAw = JSON.stringify(st.aw); makeRecap(); }
   }
+  function fitText(g, s, max){ s = String(s); if (g.measureText(s).width <= max) return s; while (s.length > 1 && g.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; }
+  async function makeRecap(){
+    try{ await document.fonts.load('40px Bungee'); }catch(e){}
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 0, 1350); grd.addColorStop(0, '#3a1748'); grd.addColorStop(1, '#0e0c16'); g.fillStyle = grd; g.fillRect(0, 0, 1080, 1350);
+    g.textAlign = 'center';
+    g.fillStyle = '#ff3d7f'; g.font = '76px Bungee, sans-serif'; g.fillText('KARAOKE NIGHT', 540, 125);
+    g.fillStyle = '#c9c4e3'; g.font = '34px Rubik, sans-serif';
+    g.fillText(fitText(g, (st.th ? st.th + ' · ' : '') + new Date().toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric', year:'numeric' }), 960), 540, 180);
+    const s = st.st || {};
+    [[s.songs || 0, 'songs'], [s.singers || 0, 'singers'], [s.reacts || 0, 'reactions'], [s.enc || 0, 'encores']].forEach((n, i) => {
+      const x = 135 + i * 270;
+      g.fillStyle = '#ffd23f'; g.font = '68px Bungee, sans-serif'; g.fillText(String(n[0]), x, 300);
+      g.fillStyle = '#a39fbd'; g.font = '28px Rubik, sans-serif'; g.fillText(n[1], x, 340);
+    });
+    g.textAlign = 'left'; let y = 440;
+    (st.aw || []).filter(a => a.h !== 'The party in numbers').slice(0, 6).forEach(a => {
+      g.fillStyle = '#ffffff16'; g.beginPath(); if (g.roundRect) g.roundRect(60, y - 56, 960, 112, 24); else g.rect(60, y - 56, 960, 112); g.fill();
+      g.fillStyle = '#ffffff'; g.font = '58px sans-serif'; g.fillText(a.i, 88, y + 20);
+      g.fillStyle = '#a39fbd'; g.font = '26px Rubik, sans-serif'; g.fillText(String(a.h).toUpperCase(), 180, y - 12);
+      g.fillStyle = '#ffd23f'; g.font = '42px Bungee, sans-serif'; g.fillText(fitText(g, a.w, 810), 180, y + 36);
+      y += 128;
+    });
+    g.textAlign = 'center'; g.fillStyle = '#2de1c2'; g.font = '30px Rubik, sans-serif'; g.fillText('Made with Karaoke Queue', 540, 1312);
+    recapUrl = c.toDataURL('image/png'); $('recapImg').src = recapUrl;
+    c.toBlob(b => recapBlob = b, 'image/png');
+  }
+  $('recapShare').onclick = async () => {
+    if (recapBlob){
+      const file = new File([recapBlob], 'karaoke-night.png', { type:'image/png' });
+      try{ if (navigator.canShare && navigator.canShare({ files:[file] })){ await navigator.share({ files:[file], title:'Karaoke night' }); return; } }
+      catch(e){ if (e.name === 'AbortError') return; }
+    }
+    if (!recapUrl) return;
+    const a = document.createElement('a'); a.href = recapUrl; a.download = 'karaoke-night.png'; document.body.appendChild(a); a.click(); a.remove();
+    toast('Saved! If nothing downloaded, press and hold the image to save it.', 5000);
+  };
   function rateBtns(id){
     const box = $('rateStars');
     box.innerHTML = [1,2,3,4,5].map(n => '<button data-n="' + n + '" class="' + (id && rated[id] >= n ? 'on' : '') + '"' + (id ? '' : ' disabled') + '>★</button>').join('');
@@ -1209,12 +1406,20 @@ async function guest(room){
 
   // reactions
   $('reacts').innerHTML = EMOJI.map((e, i) => '<button data-e="' + i + '" aria-label="React ' + e + '">' + e + '</button>').join('');
-  let lastReact = 0;
+  const sentR = [];   // at most 5 reactions every 10 seconds
+  function coolUI(){
+    const now = Date.now(); while (sentR.length && now - sentR[0] > 10000) sentR.shift();
+    const left = 5 - sentR.length;
+    $('reacts').classList.toggle('cool', left <= 0);
+    $('rNote').textContent = left > 0 ? 'Your reactions float across the TV. ' + left + ' left right now.' : 'Cooling down… more reactions in a few seconds.';
+  }
+  setInterval(coolUI, 1000);
   $('reacts').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    const gap = T && T.slow ? 4000 : 600;
-    if (Date.now() - lastReact < gap){ if (T && T.slow) toast('Easy! One reaction every few seconds.'); return; }
-    lastReact = Date.now(); send({ t:'react', e:+b.dataset.e, n:name });
+    coolUI(); if (sentR.length >= 5) return;
+    if (T && T.slow && sentR.length && Date.now() - sentR[sentR.length - 1] < 3000) return;
+    sentR.push(Date.now()); coolUI();
+    send({ t:'react', e:+b.dataset.e, n:name }); given++; store.set('given_' + room, given);
     if (navigator.vibrate) try{ navigator.vibrate(30); }catch(err){}
   };
 
@@ -1276,10 +1481,11 @@ async function guest(room){
   async function addSong(p, v, title, roulette){
     if (!name){ askName(); return; }
     if (!st){ toast('Still looking for the TV…'); return; }
+    if (st.tb && myTeam < 0){ toast('Pick your team first!'); showTab('add'); return; }
     const id = uid(8);
     waiting[id] = 1;
     toast('Sending to the TV…', 15000);
-    const ok = await send({ t:'add', song:{ id, p, v, t:title, s:name, d:$('duet').value.trim().slice(0, 20), r: roulette ? 1 : 0 } });
+    const ok = await send({ t:'add', song:{ id, p, v, t:title, s:name, d:$('duet').value.trim().slice(0, 20), r: roulette ? 1 : 0, tm: myTeam === 1 ? 1 : 0 } });
     if (!ok){ delete waiting[id]; toast("Couldn't reach the TV. Try again."); return; }
     setTimeout(() => { if (waiting[id]){ delete waiting[id]; toast("The TV didn't answer. Is it still on?", 5000); } }, 20000);
   }

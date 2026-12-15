@@ -16,7 +16,15 @@ A party karaoke app. The TV plays the songs; guests use their own phones to add 
 - **Queue**: see the line-up, remove their own songs.
 - **Live**: send emoji reactions that float across the TV, rate the current singer 1 to 5 stars, and when it's their turn, turn on the **voice score**.
 - **Songbook**: every song that has played well at your parties, with play counts and best scores, plus **Song roulette**.
-- **Stats**: tonight's numbers and the leaderboard.
+- **Stats**: their own "Your night" card, tonight's numbers, the leaderboard, team scores, and after the party a recap image to share.
+- Guests can add a **selfie** when they enter their name; it shows on the TV intro, the queue and the leaderboard. Photos are removed from the database when you start a new party.
+
+## Fun extras
+- **Reactions** are limited to 5 per guest every 10 seconds (and each guest counts at most 15 per song) so nobody can spam.
+- **Hype meter**: reactions fill a bar on the TV. Fill it up and the singer gets an **ENCORE!** (+25 points).
+- **Challenge cards**: random dares on the intro screen ("Sing it like an opera singer"). Settings: off, sometimes, or every song.
+- **Team battle**: turn it on in Settings and name the teams. Guests pick a team, teams take turns, and each song earns its performance score (50 if nobody rated it) plus encore bonuses. Scores show on the TV header.
+- **Party recap image**: when you end the party, every phone gets a shareable image with the night's numbers and awards.
 
 ## Scores
 - **Crowd rating**: average of the stars from everyone else.
