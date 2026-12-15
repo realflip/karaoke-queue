@@ -121,6 +121,7 @@ a{color:var(--mint)}
 #guest{max-width:640px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 #guest header{padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:2px solid var(--line)}
 #guest header .logo{font-size:20px;flex:1}
+@media (max-width:430px){#gConn{display:none}#guest header .logo{font-size:17px}}
 #gTheme{margin:12px 16px 0;padding:8px 12px;border-radius:12px;background:#2de1c222;color:var(--mint);font-family:Bungee;text-align:center}
 #gNow{margin:12px 16px 0;padding:14px;border-radius:16px;background:var(--panel)}
 #gNow .who{font-family:Bungee;color:var(--hot);font-size:20px}
@@ -221,7 +222,7 @@ a{color:var(--mint)}
 <div id="host" class="hide">
   <header>
     <div class="logo">Karaoke<b>Queue</b></div>
-    <div class="muted">Room <span class="code" id="hCode">------</span></div>
+    <div class="muted">Room <span class="code" id="hCode">------</span> <span id="hName"></span></div>
     <div id="themeBar"></div>
     <div id="teamBar" class="hide"></div>
     <div class="sp"></div>
@@ -295,7 +296,7 @@ a{color:var(--mint)}
         <div class="lbl">End of the night</div>
         <div class="big" style="font-size:clamp(30px,4.5vw,60px)">Party awards</div>
         <div class="awards" id="awardsBody"></div>
-        <div class="row"><button class="hot" id="awClose">Close</button><button id="awNew">Start a new party</button></div>
+        <div class="row"><button class="hot" id="awClose">Close</button><button id="awNew">Start a new party</button><button id="awEnd">End the night and lock</button></div>
       </div>
     </div>
 
@@ -325,6 +326,11 @@ a{color:var(--mint)}
 <div class="modal hide" id="setModal">
   <div class="box">
     <h2>Settings</h2>
+    <label>Room name (optional)
+      <input id="sName" maxlength="24" placeholder="e.g. Living room, Basement">
+      <span class="help">Shows on the TV and on everyone's phone next to the room code.</span>
+    </label>
+    <div style="display:grid;gap:8px"><b>Rooms on this TV</b><div class="ctl" id="sRooms"></div><span class="help">Tap a room to switch this TV to it. Each room keeps its own queue, scores and photos. Guests in the other rooms see that the TV stepped away.</span></div>
     <label>Party theme (optional)
       <input id="sTheme" maxlength="40" placeholder="e.g. 90s night, Disney, Rock legends">
       <span class="help">Shows on the TV and on everyone's phone.</span>
@@ -362,7 +368,8 @@ a{color:var(--mint)}
     <div class="ctl">
       <button id="sAwards" class="gold">End party and show awards</button>
       <button id="sClear" class="ghost">Clear the queue</button>
-      <button id="sNewRoom" class="ghost">New room code</button>
+      <button id="sNewRoom" class="ghost">+ New room</button>
+      <button id="sEnd" class="hot">End the night and lock</button>
       <button id="sBook" class="ghost">Clear songbook</button>
     </div>
     <div class="ctl" style="justify-content:flex-end">
@@ -376,6 +383,7 @@ a{color:var(--mint)}
   <header>
     <div class="logo">Karaoke<b>Queue</b></div>
     <div class="muted" style="font-size:13px"><span class="dot" id="gDot"></span><span id="gConn">Connecting…</span></div>
+    <button class="small" id="gRoom" style="font-family:Bungee;letter-spacing:1px;color:var(--gold);background:#ffd23f1f">Room</button>
     <button class="small ghost" id="gHostBtn">Host</button>
   </header>
   <div id="gTheme" class="hide"></div>
@@ -475,6 +483,16 @@ a{color:var(--mint)}
   </div>
 
   <div class="pane hide" id="tab-hostT">
+    <div class="card" id="hsCard">
+      <h3>Host sign-in</h3>
+      <p class="muted" style="margin:0;font-size:14px">Are you the host? Sign in with the host password to control every room you've opened, no PIN needed.</p>
+      <div class="searchRow"><input id="hsPw" type="password" placeholder="Host password" autocomplete="current-password"><button class="hot" id="hsGo">Sign in</button></div>
+    </div>
+    <div class="card hide" id="hsRooms">
+      <h3>Your rooms</h3>
+      <div id="hsList" style="display:grid;gap:6px"></div>
+      <a href="#" id="hsOut">Sign out of host mode on this phone</a>
+    </div>
     <div class="card" id="pinCard">
       <h3>Host controls</h3>
       <p class="muted" style="margin:0">Enter the host PIN (shown in Settings on the TV).</p>
@@ -493,6 +511,18 @@ a{color:var(--mint)}
       <p class="muted" style="margin:0;font-size:14px">In the Queue tab you can now move any song to the front or remove it.</p>
       <a href="#" id="gLock">Lock host controls</a>
     </div>
+  </div>
+</div>
+
+<div class="modal hide" id="roomModal">
+  <div class="box">
+    <h2>Room <span id="rmCode" style="font-family:Bungee;color:var(--gold);letter-spacing:3px"></span></h2>
+    <p class="muted" style="margin:0" id="rmName"></p>
+    <b>Switch to another room</b>
+    <div class="searchRow"><input id="rmIn" maxlength="6" placeholder="Room code" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;font-family:Bungee;letter-spacing:3px"><button class="hot" id="rmGo">Go</button></div>
+    <div id="rmRecent" style="display:grid;gap:6px"></div>
+    <div id="rmHost" style="display:grid;gap:6px"></div>
+    <button class="ghost" id="rmClose">Close</button>
   </div>
 </div>
 
@@ -522,6 +552,7 @@ a{color:var(--mint)}
   <p class="muted">Enter the room code shown on the TV.</p>
   <input id="joinCode" maxlength="6" autocomplete="off" autocapitalize="characters">
   <button class="hot" id="joinGo">Join</button>
+  <div id="joinRecent" style="display:grid;gap:8px"></div>
 </div>
 
 <div id="toast" class="toast hide"></div>
@@ -591,6 +622,8 @@ function fbTransport(room){
     publishKey(k, v){ R.child(k).set(clean(v)); },
     cfgGet(k){ return db.ref('cfg/' + k).get().then(s => s.val(), () => null); },
     cfgSet(k, v){ return db.ref('cfg/' + k).set(v).catch(() => {}); },
+    cfgAll(){ return db.ref('cfg').get().then(s => s.val() || {}, () => ({})); },
+    close(){ ['in', 'state', 'book', 'av', 'ack/' + CID].forEach(p => R.child(p).off()); },
     ack(to, m){ R.child('ack/' + to).set(clean(Object.assign({ ts:Date.now() }, m))); },
     guestListen(onState, onAck, onKey, onStatus){
       status(onStatus);
@@ -604,11 +637,13 @@ function fbTransport(room){
 }
 function ntfyBus(room, relay){
   const url = relay + 'karaokeq-v1-' + room;
+  let es, dead = false;
   return {
     limit:3800,
+    close(){ dead = true; es && es.close(); },
     sub(onMsg, onStatus){
-      let es;
       const open = () => {
+        if (dead) return;
         es = new EventSource(url + '/sse');
         es.onopen = () => onStatus(true);
         es.onmessage = e => { try{ const m = JSON.parse(e.data); if (m.event && m.event !== 'message') return; if (typeof m.message === 'string') onMsg(JSON.parse(m.message)); }catch(err){} };
@@ -628,7 +663,7 @@ function ntfyBus(room, relay){
 }
 function localBus(room){
   const ch = new BroadcastChannel('kq-' + room);
-  return { limit:0, sub(onMsg, onStatus){ ch.onmessage = e => onMsg(e.data); setTimeout(() => onStatus(true), 50); }, async pub(o){ ch.postMessage(clean(o)); return true; } };
+  return { limit:0, close(){ ch.close(); }, sub(onMsg, onStatus){ ch.onmessage = e => onMsg(e.data); setTimeout(() => onStatus(true), 50); }, async pub(o){ ch.postMessage(clean(o)); return true; } };
 }
 function busTransport(room, bus, slow){
   let lastState = null, keys = {}, hiT = null;
@@ -653,6 +688,8 @@ function busTransport(room, bus, slow){
     publishKey(k, v){ keys[k] = v; if (!bus.limit) bus.pub({ t:'k', h:1, k, v }); },
     cfgGet(){ return Promise.resolve(null); },
     cfgSet(){ return Promise.resolve(); },
+    cfgAll(){ return Promise.resolve({}); },
+    close(){ bus.close && bus.close(); },
     ack(to, m){ bus.pub(Object.assign({ t:'ack', h:1, to }, m)); },
     guestListen(onState, onAck, onKey, onStatus){
       let got = false, n = 0;
@@ -755,6 +792,56 @@ async function host(){
   let lastDone = null;                 // log entry shown on the results screen / open for rating
   let hype = 0, encored = false, awShown = null; const rx = {};
   const save = () => store.set('host', S);
+  /* --- several rooms on one TV --- */
+  const RK = ['room', 'name', 'songs', 'sung', 'now', 'log', 'started', 'av', 'theme'];
+  const myRooms = () => store.get('rooms', []);
+  function rememberRoom(){ const L = myRooms().filter(x => x.r !== S.room); L.unshift({ r:S.room, n:S.name || '', ts:Date.now() }); store.set('rooms', L.slice(0, 12)); }
+  function snapshot(){ const o = {}; RK.forEach(k => o[k] = S[k]); return clean(o); }
+  async function registerRoom(){   // encrypted list of open rooms, so the host's phone can jump between them
+    const k = store.get('cfgk', ''); if (!T || !k) return;
+    T.cfgSet('rm_' + S.room, await seal(k, JSON.stringify({ r:S.room, n:S.name || '', p:S.pin, ts:Date.now() })));
+  }
+  function requeueCurrent(){
+    const c = S.now || pending; if (!c) return;
+    const k = c.s.toLowerCase().trim(); if (S.sung[k]) S.sung[k]--;
+    delete c.start; c.top = Date.now(); S.songs.push(c); S.now = null; pending = null;
+  }
+  async function switchRoom(code){
+    clearInterval(countT); clearTimeout(resT); stopAll(); requeueCurrent();
+    store.set('rm_' + S.room, snapshot());
+    if (T){ T.publishState({ ph:'away', rn:S.name || '', q:[], n:0, st:{}, lb:[], ts:Date.now() }); }
+    const snap = code ? store.get('rm_' + code, null) : null;
+    Object.assign(S, { room: code || uid(6), name:'', songs:[], sung:{}, now:null, log:[], started:Date.now(), av:{}, theme:'' }, snap || {});
+    lastDone = null; awShown = null; hype = 0; phase = 'idle';
+    save(); ui(); render(); await startRoom();
+    toast((snap ? 'Switched to room ' : 'New room ') + S.room + (S.name ? ' · ' + S.name : ''), 5000);
+    if (S.songs.length) next();
+  }
+  async function endNight(){
+    clearInterval(countT); clearTimeout(resT); stopAll(); requeueCurrent();
+    const rooms = myRooms().map(x => x.r); if (!rooms.includes(S.room)) rooms.push(S.room);
+    store.set('rm_' + S.room, snapshot());
+    for (const r of rooms){
+      const snap = store.get('rm_' + r, null), sung = snap && snap.log ? snap.log.filter(e => !e.skipped).length : 0;
+      if (sung){ const h = store.get('history', []); h.push({ date:new Date(snap.started || Date.now()).toLocaleDateString(), songs:sung, room:r }); store.set('history', h.slice(-100)); }
+      const t = r === S.room && T ? T : await makeTransport(r);
+      t.publishState({ ph:'ended', q:[], n:0, st:{}, lb:[], ts:Date.now() }); t.publishKey('av', {}); t.cfgSet('rm_' + r, null);
+      try{ localStorage.removeItem('kq_rm_' + r); }catch(e){}
+    }
+    store.set('rooms', []);
+    Object.assign(S, { room:uid(6), name:'', songs:[], sung:{}, now:null, log:[], started:Date.now(), av:{}, theme:'' }); save();
+    try{ localStorage.removeItem('kq_hostok'); localStorage.removeItem('kq_cfgk'); }catch(e){}
+    $('setModal').classList.add('hide'); $('ovAwards').classList.add('hide');
+    toast('Good night! Every room is closed and the TV is locked.', 4000);
+    setTimeout(() => location.replace(BASE), 3000);
+  }
+  function armed(btn, label, fn){   // tap twice to confirm
+    let at = 0;
+    $(btn).onclick = () => {
+      if (Date.now() - at > 4000){ at = Date.now(); $(btn).textContent = 'Tap again to confirm'; setTimeout(() => { $(btn).textContent = label; }, 4000); return; }
+      fn();
+    };
+  }
   const guestUrl = () => BASE + '?room=' + S.room;
 
   function ordered(){
@@ -860,7 +947,7 @@ async function host(){
       const rt = S.now && (phase === 'playing' || phase === 'paused') ? S.now : lastDone;
       const { st, lb, tp, ps } = stats();
       T.publishState({
-        ph:phase, now: sh(cur) || null, q: ordered().slice(0, 30).map(sh), n:S.songs.length, k:S.key ? 1 : 0, th:S.theme || '',
+        ph:phase, now: sh(cur) || null, q: ordered().slice(0, 30).map(sh), n:S.songs.length, k:S.key ? 1 : 0, th:S.theme || '', rn:S.name || '',
         rate: rt ? { id:rt.id, s:who(rt), c:rt.c } : null,
         last: lastDone ? { id:lastDone.id, s:who(lastDone), t:lastDone.t.slice(0, 70), sc:perf(lastDone), cr:crowdAvg(lastDone), vo:lastDone.voice ? lastDone.voice.score : null, re:lastDone.reacts || 0, enc:lastDone.enc ? 1 : 0 } : null,
         st, lb, ps, tb: S.tb ? { n:S.tn, p:tp } : null, hy:Math.round(hype), aw:awShown, ts:Date.now()
@@ -991,9 +1078,11 @@ async function host(){
     $('idleUrl').textContent = 'or open ' + (BASE + '?join').replace(/^https?:\/\//, '') + ' and enter ' + S.room;
     qr($('qrSmall'), guestUrl(), 110);
     qr($('qrBig'), guestUrl(), 280);
+    if (T && T.close) T.close();
+    $('hName').textContent = S.name ? '· ' + S.name : '';
     T = await makeTransport(S.room);
     T.hostListen(onMsg, setConn);
-    broadcast(); publishBook(); publishAv(); loadSharedKey();
+    broadcast(); publishBook(); publishAv(); loadSharedKey(); rememberRoom(); registerRoom();
   }
 
   /* --- effects --- */
@@ -1191,7 +1280,8 @@ async function host(){
   function newParty(){
     const { st } = stats();
     if (st.songs){ const h = store.get('history', []); h.push({ date:new Date().toLocaleDateString(), songs:st.songs, singers:st.singers, top:(stats().lb[0] || {}).s || '' }); store.set('history', h.slice(-100)); }
-    if (T) T.publishKey('av', {});   // remove faces from the old room
+    if (T){ T.publishKey('av', {}); T.cfgSet('rm_' + S.room, null); }   // remove faces and the old room from the room list
+    store.set('rooms', myRooms().filter(x => x.r !== S.room)); try{ localStorage.removeItem('kq_rm_' + S.room); }catch(e){}
     S.log = []; S.sung = {}; S.songs = []; S.started = Date.now(); S.room = uid(6); lastDone = null; awShown = null; S.av = {};
     save(); $('ovAwards').classList.add('hide'); phase = 'idle'; ui(); render(); startRoom();
     toast('New party! New room code: ' + S.room, 6000);
@@ -1237,6 +1327,8 @@ async function host(){
   $('awClose').onclick = () => $('ovAwards').classList.add('hide');
   $('awNew').onclick = newParty;
   $('hSet').onclick = () => {
+    $('sName').value = S.name || '';
+    $('sRooms').innerHTML = myRooms().map(x => '<button class="small ' + (x.r === S.room ? 'mint' : 'ghost') + '" data-room="' + esc(x.r) + '">' + esc(x.r) + (x.n ? ' · ' + esc(x.n) : '') + (x.r === S.room ? ' (on screen)' : '') + '</button>').join('');
     $('sTheme').value = S.theme || ''; $('sZoom').value = String(S.zoom || 'auto'); $('sPin').value = S.pin; $('sFair').checked = S.fair; $('sRes').checked = S.res !== false; $('sSfx').checked = S.sfx !== false;
     $('sMax').value = String(S.max); $('sGap').value = String(S.gap); $('sKey').value = S.key;
     $('sPref').value = S.pref || ''; $('sCh').value = String(S.ch); $('sTb').checked = !!S.tb; $('sT0').value = S.tn[0]; $('sT1').value = S.tn[1];
@@ -1244,6 +1336,7 @@ async function host(){
   };
   $('sClose').onclick = () => {
     S.pin = ($('sPin').value.replace(/\D/g, '') || S.pin).slice(0, 6);
+    S.name = $('sName').value.trim().slice(0, 24); $('hName').textContent = S.name ? '· ' + S.name : ''; rememberRoom(); registerRoom();
     S.theme = $('sTheme').value.trim().slice(0, 40); S.zoom = $('sZoom').value; fit();
     S.fair = $('sFair').checked; S.res = $('sRes').checked; S.sfx = $('sSfx').checked;
     S.max = +$('sMax').value; S.gap = +$('sGap').value; S.key = $('sKey').value.trim();
@@ -1254,7 +1347,10 @@ async function host(){
   };
   $('sAwards').onclick = showAwards;
   $('sClear').onclick = () => { S.songs = []; save(); render(); broadcast(); toast('Queue cleared'); };
-  $('sNewRoom').onclick = () => { S.room = uid(6); save(); startRoom(); toast('New room code: ' + S.room); };
+  $('sNewRoom').onclick = () => { $('setModal').classList.add('hide'); switchRoom(null); };
+  $('sRooms').onclick = e => { const b = e.target.closest('[data-room]'); if (!b || b.dataset.room === S.room) return; $('setModal').classList.add('hide'); switchRoom(b.dataset.room); };
+  armed('sEnd', 'End the night and lock', endNight);
+  armed('awEnd', 'End the night and lock', endNight);
   $('sBook').onclick = () => { book = {}; store.set('book', book); publishBook(); toast('Songbook cleared'); };
 
   // Scale the whole TV screen so it always fits, whatever resolution the TV browser reports
@@ -1355,6 +1451,43 @@ async function guest(room){
 
   const send = m => T ? T.toHost(m) : Promise.resolve(false);
 
+  // room chip, switching rooms, and host mode (password) on the phone
+  $('gRoom').textContent = 'Room ' + room;
+  const goRoom = (r, p) => { if (p) store.set('pin_' + r, String(p)); location.href = BASE + '?room=' + r + (LOCAL ? '&relay=' + encodeURIComponent(LOCAL) + '&cid=' + encodeURIComponent(CID) : ''); };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goRoom(b.dataset.go, b.dataset.p); });
+  let lastRn = null;
+  function saveRecent(n){ if (n === lastRn) return; lastRn = n; const L = store.get('recent', []).filter(x => x.r !== room); L.unshift({ r:room, n:n || '', ts:Date.now() }); store.set('recent', L.slice(0, 8)); }
+  saveRecent('');
+  async function hostRooms(){
+    const k = store.get('cfgk', ''); if (!k || store.get('hostok', '') !== HOST_HASH || !T) return null;
+    const all = await T.cfgAll(), out = [];
+    for (const key in all){ if (!key.startsWith('rm_')) continue; try{ out.push(JSON.parse(await unseal(k, all[key]))); }catch(e){} }
+    return out.sort((a, b) => b.ts - a.ts);
+  }
+  async function renderHostRooms(){
+    const L = await hostRooms();
+    $('hsCard').classList.toggle('hide', !!L); $('hsRooms').classList.toggle('hide', !L);
+    const html = (L || []).map(x => '<button class="' + (x.r === room ? 'mint' : 'ghost') + '" data-go="' + esc(x.r) + '" data-p="' + esc(x.p) + '">' + esc(x.r) + (x.n ? ' · ' + esc(x.n) : '') + (x.r === room ? ' (you are here)' : '') + '</button>').join('') || '<p class="muted" style="margin:0">No open rooms right now.</p>';
+    $('hsList').innerHTML = html; $('rmHost').innerHTML = L ? '<b>Your rooms (host)</b>' + html : '';
+    const me = (L || []).find(x => x.r === room);
+    if (me && me.p && pin !== String(me.p)){ pin = String(me.p); store.set('pin_' + room, pin); unlocked(true); }
+  }
+  $('hsGo').onclick = async () => {
+    const pw = $('hsPw').value.trim();
+    if (await sha('karaokeq|' + pw) !== HOST_HASH){ toast('Wrong password'); return; }
+    store.set('cfgk', await deriveCfgKey(pw)); store.set('hostok', HOST_HASH); $('hsPw').value = '';
+    toast('Host mode is on for this phone'); renderHostRooms();
+  };
+  $('hsOut').onclick = e => { e.preventDefault(); try{ localStorage.removeItem('kq_hostok'); localStorage.removeItem('kq_cfgk'); }catch(err){} renderHostRooms(); };
+  $('gRoom').onclick = () => {
+    $('rmCode').textContent = room; $('rmName').textContent = st && st.rn ? st.rn : '';
+    const L = store.get('recent', []).filter(x => x.r !== room);
+    $('rmRecent').innerHTML = L.length ? '<b>Recent rooms</b>' + L.map(x => '<button class="ghost" data-go="' + esc(x.r) + '">' + esc(x.r) + (x.n ? ' · ' + esc(x.n) : '') + '</button>').join('') : '';
+    $('roomModal').classList.remove('hide'); renderHostRooms();
+  };
+  $('rmClose').onclick = () => $('roomModal').classList.add('hide');
+  $('rmGo').onclick = () => { const c = $('rmIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length === 6) goRoom(c); else toast('The code has 6 letters and numbers'); };
+
   // photo avatar: selfie or gallery, then zoom/move, filters and stickers
   const FX = [['Natural', {}], ['Glow', { soft:.45, b:12, warm:6 }], ['Warm', { warm:18, s:10 }], ['Cool', { warm:-16 }], ['Pop', { s:45, c:18 }], ['B&W', { gray:1, c:12 }], ['Vintage', { sepia:1, c:-8, b:6 }]];
   const STK = [['None', ''], ['😎', 'shades'], ['👑', 'crown'], ['🎀', 'bow'], ['🌸', 'flower'], ['✨', 'sparkle'], ['🎤', 'mic']];
@@ -1437,6 +1570,7 @@ async function guest(room){
     $('gConn').textContent = ok ? (gotState ? 'Connected' : 'Looking for TV…') : 'Reconnecting…';
   });
   setTimeout(() => { if (!gotState) $('gConn').textContent = 'TV not found. Check the code.'; }, 30000);
+  renderHostRooms();
   if (myAv) send({ t:'av', img:myAv });
 
   function renderG(){
@@ -1459,6 +1593,12 @@ async function guest(room){
     $('banner').textContent = b; $('banner').classList.toggle('hide', !b);
     if (b && b !== lastBanner && navigator.vibrate) try{ navigator.vibrate([200, 100, 200]); }catch(e){}
     lastBanner = b;
+    saveRecent(st.rn || '');
+    $('gRoom').title = st.rn || '';
+    if (st.ph === 'ended' || st.ph === 'away'){
+      $('banner').textContent = st.ph === 'ended' ? 'This party has ended. Thanks for singing!' : 'The TV switched to another room for now. Your songs are saved.';
+      $('banner').classList.remove('hide'); $('gConn').textContent = st.ph === 'ended' ? 'Party ended' : 'TV away';
+    }
     $('searchBox').classList.toggle('hide', !st.k);
     // rating
     const r = st.rate;
@@ -1685,6 +1825,9 @@ function join(){
   const go = () => { const c = $('joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length === 6) location.href = BASE + '?room=' + c + (LOCAL ? '&relay=' + encodeURIComponent(LOCAL) : ''); else toast('The code has 6 letters and numbers'); };
   $('joinGo').onclick = go;
   $('joinCode').onkeydown = e => { if (e.key === 'Enter') go(); };
+  const L = store.get('recent', []);
+  $('joinRecent').innerHTML = L.length ? '<b>Recent rooms</b>' + L.map(x => '<button class="ghost" data-j="' + esc(x.r) + '">' + esc(x.r) + (x.n ? ' · ' + esc(x.n) : '') + '</button>').join('') : '';
+  $('joinRecent').onclick = e => { const b = e.target.closest('[data-j]'); if (b) location.href = BASE + '?room=' + b.dataset.j + (LOCAL ? '&relay=' + encodeURIComponent(LOCAL) : ''); };
   $('joinCode').focus();
 }
 
