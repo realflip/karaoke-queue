@@ -17,9 +17,11 @@ h1,h2,h3{margin:0;line-height:1.1}
 .logo b{color:var(--hot);font-weight:400}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:var(--line);min-height:44px;font-weight:500}
+button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 button.hot{background:var(--hot);color:#fff}
 button.mint{background:var(--mint);color:#06231d}
+button.gold{background:var(--gold);color:#221a00}
 button.ghost{background:transparent;border:2px solid var(--line)}
 button.small{padding:6px 12px;min-height:36px;font-size:14px;border-radius:10px}
 input,select{background:#0b0a12;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;width:100%}
@@ -29,7 +31,17 @@ a{color:var(--mint)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:500;z-index:99;max-width:92vw;box-shadow:0 10px 30px #0008}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e8a33a;margin-right:6px;vertical-align:middle}
 .dot.on{background:var(--mint)}
-.sing{display:inline-block;background:var(--hot);color:#fff;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700}
+.tag{display:inline-block;background:var(--hot);color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;vertical-align:middle}
+.tag.gold{background:var(--gold);color:#221a00}
+.tag.mint{background:var(--mint);color:#06231d}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--panel);border-radius:14px;padding:12px}
+.tile b{display:block;font-family:Bungee;font-size:26px;color:var(--gold);line-height:1.1}
+.tile span{font-size:13px;color:var(--dim)}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lb li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:8px 12px}
+.lb .n{font-family:Bungee;color:var(--gold)}
+.lb .sc{font-family:Bungee;color:var(--mint)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- HOST (TV) ---------- */
@@ -38,23 +50,41 @@ a{color:var(--mint)}
 #host header .logo{font-size:24px}
 #host header .sp{flex:1}
 #host .code{font-family:Bungee;font-size:20px;color:var(--gold);letter-spacing:2px}
+#themeBar{font-family:Bungee;color:var(--mint);font-size:18px}
 #stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,28%,360px);min-height:0}
 #stage.wide{grid-template-columns:minmax(0,1fr) 0}
 #stage.wide #side{display:none}
-#playerBox{position:relative;background:#000;min-height:0}
+#playerBox{position:relative;background:#000;min-height:0;overflow:hidden}
 #yt,#vm,#playerBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#2a1636,var(--bg) 70%);z-index:5;gap:14px}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#2a1636,var(--bg) 70%);z-index:5;gap:14px;overflow:auto}
 .over .big{font-family:Bungee;font-size:clamp(36px,6vw,84px);color:var(--hot);line-height:1}
 .over .song{font-size:clamp(20px,2.6vw,34px);font-weight:500;max-width:900px}
 .over .count{font-family:Bungee;font-size:clamp(48px,8vw,120px);color:var(--gold);line-height:1}
 .over .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.over .lbl{font-size:22px;text-transform:uppercase;letter-spacing:2px;color:var(--dim)}
+#ovNext{background:radial-gradient(ellipse 38% 60% at 50% 42%,#fff2 0,#fff1 40%,transparent 70%),radial-gradient(circle at 50% 30%,#2a1636,var(--bg) 70%)}
+#ovNext.go .big{animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+#ovNext.go .song{animation:fadeUp .6s .4s both}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fadeUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.stars{font-size:clamp(34px,5vw,64px);letter-spacing:6px;color:var(--gold)}
+.stars i{font-style:normal;color:#ffffff30}
+.resGrid{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.resGrid div{display:grid;gap:4px}
+.resGrid b{font-family:Bungee;font-size:clamp(34px,5vw,64px);color:var(--mint);line-height:1}
+.resGrid span{color:var(--dim);font-size:16px}
 .qrbig{background:#fff;padding:14px;border-radius:16px;display:inline-block}
 .qrbig img,.qrbig canvas{display:block}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
+#fx span{position:absolute;bottom:-60px;font-size:54px;animation:floatUp 3.2s ease-out forwards}
+#fx span em{display:block;font-size:14px;font-style:normal;color:#fff;background:#0008;border-radius:8px;padding:1px 6px;text-align:center}
+@keyframes floatUp{0%{transform:translateY(0) scale(.6);opacity:0}10%{opacity:1}100%{transform:translateY(-95vh) scale(1.2) rotate(var(--rot));opacity:0}}
 #side{border-left:2px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
 #side section{padding:14px 16px;border-bottom:2px solid var(--line)}
 #side h3{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:8px;font-weight:700}
 #nowCard .who{font-family:Bungee;font-size:24px;color:var(--hot)}
 #nowCard .t{font-size:15px;margin-top:2px}
+#nowCard .meta{font-size:14px;color:var(--gold);margin-top:4px}
 #upList{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
 #upList li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
 #upList .n{font-family:Bungee;color:var(--gold)}
@@ -67,22 +97,36 @@ a{color:var(--mint)}
 #qrSide p{margin:0;font-size:14px}
 .ctl{display:flex;gap:8px;flex-wrap:wrap}
 #ticker{position:absolute;left:0;right:0;bottom:0;z-index:4;background:linear-gradient(transparent,#000c);padding:30px 20px 12px;font-size:18px;pointer-events:none}
+#ovStats{justify-content:flex-start;padding:30px clamp(16px,4vw,60px);z-index:8}
+#ovStats .wrap{width:min(1100px,100%);display:grid;gap:18px;text-align:left}
+#ovStats .tiles{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+#ovStats .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+#ovAwards{z-index:9}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;width:min(1100px,100%)}
+.award{background:#ffffff10;border:2px solid #ffffff20;border-radius:18px;padding:16px;animation:pop .6s both}
+.award .ic{font-size:40px}
+.award h3{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-top:4px}
+.award .w{font-family:Bungee;font-size:26px;color:var(--gold);margin-top:6px}
+.award .why{font-size:14px;color:var(--dim)}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal .box{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:22px;width:min(560px,100%);max-height:92vh;overflow:auto;display:grid;gap:14px}
 .modal label{display:grid;gap:6px;font-weight:500}
 .modal .help{font-size:14px;color:var(--dim);font-weight:400}
 .chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px}
-.chk input{width:24px;height:24px}
+.chk input{width:24px;height:24px;flex:none}
+#lock{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px}
+#lock .box{width:min(420px,100%);display:grid;gap:14px;text-align:center}
 
 /* ---------- GUEST (PHONE) ---------- */
 #guest{max-width:640px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
-#guest header{padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:2px solid var(--line)}
+#guest header{padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:2px solid var(--line)}
 #guest header .logo{font-size:20px;flex:1}
-#gNow{margin:14px 16px 0;padding:14px;border-radius:16px;background:var(--panel)}
+#gTheme{margin:12px 16px 0;padding:8px 12px;border-radius:12px;background:#2de1c222;color:var(--mint);font-family:Bungee;text-align:center}
+#gNow{margin:12px 16px 0;padding:14px;border-radius:16px;background:var(--panel)}
 #gNow .who{font-family:Bungee;color:var(--hot);font-size:20px}
 #banner{margin:12px 16px 0;padding:14px;border-radius:16px;background:var(--gold);color:#221a00;font-weight:700;font-size:18px;text-align:center}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:14px 16px 0}
-.tabs button{background:var(--panel);border-radius:12px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:12px 16px 0;position:sticky;top:57px;background:var(--bg);z-index:9;padding-bottom:4px}
+.tabs button{background:var(--panel);border-radius:12px;padding:10px 4px;font-size:14px}
 .tabs button.on{background:var(--hot);color:#fff}
 .pane{padding:16px;display:grid;gap:14px;align-content:start}
 .searchRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -103,27 +147,49 @@ a{color:var(--mint)}
 .steps{margin:0;padding-left:20px;color:var(--dim);font-size:15px}
 .preview{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
 .preview img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
+.reacts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.reacts button{font-size:40px;padding:10px 0;min-height:76px;background:#0b0a12;border:2px solid var(--line);transition:transform .1s}
+.reacts button:active{transform:scale(.9)}
+.rate{display:flex;gap:6px;justify-content:center}
+.rate button{font-size:36px;background:none;padding:4px 6px;color:#ffffff40;min-height:56px}
+.rate button.on{color:var(--gold)}
+.tuner{display:grid;gap:8px;text-align:center}
+.tuner .note{font-family:Bungee;font-size:56px;line-height:1;color:var(--mint)}
+.tuner .bar{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--hot),var(--gold) 35%,var(--mint) 45%,var(--mint) 55%,var(--gold) 65%,var(--hot))}
+.tuner .needle{position:absolute;top:-6px;width:4px;height:28px;background:#fff;border-radius:2px;left:50%;transition:left .08s}
+.wheel{font-family:Bungee;font-size:20px;text-align:center;padding:16px;border-radius:14px;background:#0b0a12;min-height:80px;display:flex;align-items:center;justify-content:center}
 
 /* ---------- JOIN ---------- */
 #join{max-width:440px;margin:0 auto;padding:40px 20px;display:grid;gap:16px;text-align:center}
 #join .logo{font-size:32px}
 #joinCode{text-transform:uppercase;text-align:center;font-family:Bungee;font-size:28px;letter-spacing:4px}
-
-@media (max-width:700px) and (orientation:portrait){#stage{grid-template-columns:1fr;grid-template-rows:minmax(240px,56vh) auto}#side{border-left:0;border-top:2px solid var(--line)}#host{height:auto;min-height:100vh}}
 </style>
 </head>
 <body>
+
+<!-- ================= HOST PASSWORD ================= -->
+<div id="lock" class="hide">
+  <div class="box">
+    <div class="logo" style="font-size:34px">Karaoke<b>Queue</b></div>
+    <p class="muted" style="margin:0">Enter the host password to start a party on this screen. You only need to do this once per device.</p>
+    <input id="lockPw" type="password" placeholder="Host password" autocomplete="current-password">
+    <button class="hot" id="lockGo">Unlock</button>
+    <p class="muted" style="margin:0;font-size:14px">Here to sing? Scan the QR code on the party TV instead, or <a href="?join">enter a room code</a>.</p>
+  </div>
+</div>
 
 <!-- ================= HOST / TV ================= -->
 <div id="host" class="hide">
   <header>
     <div class="logo">Karaoke<b>Queue</b></div>
     <div class="muted">Room <span class="code" id="hCode">------</span></div>
+    <div id="themeBar"></div>
     <div class="sp"></div>
     <div class="muted" id="hConn"><span class="dot"></span>Connecting…</div>
     <div class="ctl">
       <button id="hPause" class="small">Pause</button>
       <button id="hSkip" class="small">Skip</button>
+      <button id="hStats" class="small">Stats</button>
       <button id="hWide" class="small">Hide list</button>
       <button id="hFull" class="small">Full screen</button>
       <button id="hSet" class="small">Settings</button>
@@ -134,6 +200,7 @@ a{color:var(--mint)}
       <div id="ytWrap"><div id="yt"></div></div>
       <div id="vmWrap"></div>
       <div id="ticker" class="hide"></div>
+      <div id="fx"></div>
 
       <div class="over" id="ovStart">
         <div class="logo" style="font-size:clamp(34px,5vw,64px)">Karaoke<b>Queue</b></div>
@@ -150,7 +217,7 @@ a{color:var(--mint)}
       </div>
 
       <div class="over hide" id="ovNext">
-        <div class="muted" style="font-size:22px;text-transform:uppercase;letter-spacing:2px">Next up</div>
+        <div class="lbl" id="nxLbl">Next up</div>
         <div class="big" id="nxWho"></div>
         <div class="song" id="nxSong"></div>
         <div class="count" id="nxCount"></div>
@@ -159,6 +226,29 @@ a{color:var(--mint)}
           <button id="nxSkip">Skip this song</button>
         </div>
       </div>
+
+      <div class="over hide" id="ovRes">
+        <div class="lbl">Give it up for</div>
+        <div class="big" id="rsWho"></div>
+        <div class="song muted" id="rsSong"></div>
+        <div class="stars" id="rsStars"></div>
+        <div class="resGrid">
+          <div><b id="rsScore">–</b><span>Performance score</span></div>
+          <div><b id="rsCrowd">–</b><span>Crowd rating</span></div>
+          <div><b id="rsVoice">–</b><span>Voice score</span></div>
+          <div><b id="rsReact">0</b><span>Reactions</span></div>
+        </div>
+        <p class="muted" id="rsHint">Rate this performance on your phone (Live tab)!</p>
+      </div>
+
+      <div class="over hide" id="ovStats"><div class="wrap" id="statsBody"></div></div>
+
+      <div class="over hide" id="ovAwards">
+        <div class="lbl">End of the night</div>
+        <div class="big" style="font-size:clamp(30px,4.5vw,60px)">Party awards</div>
+        <div class="awards" id="awardsBody"></div>
+        <div class="row"><button class="hot" id="awClose">Close</button><button id="awNew">Start a new party</button></div>
+      </div>
     </div>
 
     <aside id="side">
@@ -166,6 +256,7 @@ a{color:var(--mint)}
         <h3>Now singing</h3>
         <div class="who" id="nowWho">—</div>
         <div class="t" id="nowT"></div>
+        <div class="meta" id="nowMeta"></div>
       </section>
       <div id="upWrap">
         <h3>Up next <span id="upCount" class="muted"></span></h3>
@@ -186,28 +277,36 @@ a{color:var(--mint)}
 <div class="modal hide" id="setModal">
   <div class="box">
     <h2>Settings</h2>
-    <label>Host PIN
-      <input id="sPin" inputmode="numeric" maxlength="6">
-      <span class="help">Anyone with this PIN can skip, pause and remove songs from their phone (Host tab).</span>
+    <label>Party theme (optional)
+      <input id="sTheme" maxlength="40" placeholder="e.g. 90s night, Disney, Rock legends">
+      <span class="help">Shows on the TV and on everyone's phone.</span>
     </label>
     <label>Screen size
       <select id="sZoom"><option value="auto">Auto-fit to this screen (recommended)</option><option value="0.6">60%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.1">110%</option><option value="1.25">125%</option><option value="1.5">150%</option></select>
       <span class="help">If the side list or QR code doesn't fit on the TV, pick a smaller size. Changes show right away.</span>
     </label>
     <label class="chk"><input type="checkbox" id="sFair"> Fair rotation (everyone gets a turn before anyone sings twice)</label>
+    <label class="chk"><input type="checkbox" id="sRes"> Show the score screen after each song</label>
+    <label class="chk"><input type="checkbox" id="sSfx"> Drumroll and cymbal sounds when a singer is introduced</label>
     <label>Songs each person can have waiting
       <select id="sMax"><option>1</option><option>2</option><option>3</option><option>5</option><option value="99">No limit</option></select>
     </label>
     <label>"Next up" countdown between songs (seconds)
       <select id="sGap"><option>5</option><option>10</option><option>15</option><option>20</option><option value="0">Wait for host to press Start</option></select>
     </label>
+    <label>Host PIN
+      <input id="sPin" inputmode="numeric" maxlength="6">
+      <span class="help">Anyone with this PIN can skip, pause and remove songs from their phone (Host button at the top of the phone page).</span>
+    </label>
     <label>YouTube API key (optional)
       <input id="sKey" placeholder="Paste key to turn on in-app song search" autocomplete="off">
       <span class="help">Without a key, guests paste YouTube links (works fine). With a free key, guests can search inside the app (about 100 searches a day). See the setup guide.</span>
     </label>
     <div class="ctl">
+      <button id="sAwards" class="gold">End party and show awards</button>
       <button id="sClear" class="ghost">Clear the queue</button>
       <button id="sNewRoom" class="ghost">New room code</button>
+      <button id="sBook" class="ghost">Clear songbook</button>
     </div>
     <div class="ctl" style="justify-content:flex-end">
       <button id="sClose" class="hot">Save</button>
@@ -219,34 +318,38 @@ a{color:var(--mint)}
 <div id="guest" class="hide">
   <header>
     <div class="logo">Karaoke<b>Queue</b></div>
-    <div class="muted" style="font-size:14px"><span class="dot" id="gDot"></span><span id="gConn">Connecting…</span></div>
+    <div class="muted" style="font-size:13px"><span class="dot" id="gDot"></span><span id="gConn">Connecting…</span></div>
+    <button class="small ghost" id="gHostBtn">Host</button>
   </header>
+  <div id="gTheme" class="hide"></div>
   <div id="gNow"><span class="muted">Now singing</span><div class="who" id="gNowWho">—</div><div id="gNowT" class="muted"></div></div>
   <div id="banner" class="hide"></div>
   <div class="tabs">
-    <button data-tab="add" class="on">Add song</button>
+    <button data-tab="add" class="on">Add</button>
     <button data-tab="queue">Queue</button>
-    <button data-tab="hostT">Host</button>
+    <button data-tab="live">Live</button>
+    <button data-tab="book">Songbook</button>
+    <button data-tab="stats">Stats</button>
   </div>
 
   <div class="pane" id="tab-add">
     <div class="muted" style="font-size:14px">Singing as <b id="gName"></b> · <a href="#" id="gRename">change</a></div>
+    <label class="card" style="gap:6px"><b>Duet? Singing with (optional)</b><input id="duet" maxlength="20" placeholder="Partner's name"></label>
     <div id="searchBox" class="card">
       <h3>Search for a song</h3>
       <div class="searchRow"><input id="q" placeholder="Song or artist" enterkeyhint="search"><button class="hot" id="qGo">Search</button></div>
-      <div class="muted" style="font-size:13px" id="qNote"></div>
     </div>
     <div class="results" id="results"></div>
     <div class="card">
-      <h3>Or paste a YouTube link</h3>
+      <h3>Paste a YouTube link</h3>
       <div class="searchRow"><input id="link" placeholder="https://youtu.be/..." inputmode="url"><button id="pasteBtn">Paste</button></div>
       <div id="linkPrev"></div>
-      <ol class="steps" id="linkHelp">
+      <ol class="steps">
         <li>Tap <b>Find on YouTube</b> below (it searches "<i>song</i> karaoke").</li>
         <li>Pick a video, tap <b>Share</b>, then <b>Copy link</b>.</li>
         <li>Come back here and tap <b>Paste</b>.</li>
       </ol>
-      <p class="muted" style="margin:0;font-size:14px">Tip: some big karaoke channels block their videos from playing outside YouTube. If you pick one, the app tells you, so just choose another version.</p>
+      <p class="muted" style="margin:0;font-size:14px">Tip: some big karaoke channels block their videos from playing outside YouTube. If you pick one, the app tells you, so just choose another version. The Songbook tab only has songs that worked before.</p>
       <a id="ytFind" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener"><button class="ghost" style="width:100%">Find on YouTube</button></a>
     </div>
   </div>
@@ -254,6 +357,57 @@ a{color:var(--mint)}
   <div class="pane hide" id="tab-queue">
     <ul class="q" id="gQueue"></ul>
     <p class="muted" id="gQEmpty">No songs waiting. Be the first!</p>
+  </div>
+
+  <div class="pane hide" id="tab-live">
+    <div class="card">
+      <h3>Cheer them on</h3>
+      <div class="reacts" id="reacts"></div>
+      <p class="muted" style="margin:0;font-size:13px">Your reactions float across the TV.</p>
+    </div>
+    <div class="card" id="rateCard">
+      <h3 id="rateTitle">Rate the performance</h3>
+      <div class="rate" id="rateStars"></div>
+      <p class="muted" style="margin:0;font-size:13px;text-align:center" id="rateNote"></p>
+    </div>
+    <div class="card" id="voiceCard">
+      <h3>Voice score <span class="tag mint">beta</span></h3>
+      <div id="voiceIdle">
+        <p class="muted" style="margin:0" id="voiceMsg">When it's your turn to sing, come here and turn on the voice score. Your phone listens and checks how steadily you hit the notes.</p>
+        <button class="mint hide" id="voiceStart" style="width:100%;margin-top:10px">Turn on voice score</button>
+      </div>
+      <div id="voiceLive" class="tuner hide">
+        <div class="note" id="vNote">–</div>
+        <div class="bar"><div class="needle" id="vNeedle"></div></div>
+        <div class="muted" style="font-size:14px">flat · <b>in tune</b> · sharp</div>
+        <div class="tiles">
+          <div class="tile"><b id="vTune">–</b><span>on the note</span></div>
+          <div class="tile"><b id="vSteady">–</b><span>steadiness</span></div>
+          <div class="tile"><b id="vRange">–</b><span>range</span></div>
+        </div>
+        <button class="ghost" id="voiceStop">Stop and send my score</button>
+      </div>
+      <p class="muted" style="margin:0;font-size:13px">Hold the phone near you, away from the speakers. It can't hear the song's real melody, so it judges how well you stay on notes, not whether they're the right ones. Just for fun!</p>
+    </div>
+  </div>
+
+  <div class="pane hide" id="tab-book">
+    <div class="card">
+      <h3>Song roulette</h3>
+      <p class="muted" style="margin:0;font-size:14px">Feeling brave? Spin for a random song from the songbook and sing whatever comes up.</p>
+      <div class="wheel" id="wheel">?</div>
+      <div class="ctl"><button class="gold" id="spin" style="flex:1">Spin!</button><button class="hot hide" id="spinAdd" style="flex:1">I'll sing it!</button></div>
+    </div>
+    <input id="bookQ" placeholder="Search the songbook">
+    <ul class="q" id="bookList"></ul>
+    <p class="muted" id="bookEmpty">The songbook fills up as songs play at your parties. Every song in it is known to work.</p>
+  </div>
+
+  <div class="pane hide" id="tab-stats">
+    <div class="tiles" id="gTiles"></div>
+    <h3>Leaderboard</h3>
+    <ul class="lb" id="gLb"></ul>
+    <p class="muted" style="margin:0;font-size:13px">Performance score mixes crowd ratings (60%) and voice score (40%).</p>
   </div>
 
   <div class="pane hide" id="tab-hostT">
@@ -269,6 +423,8 @@ a{color:var(--mint)}
         <button class="mint" data-cmd="play">Play</button>
         <button data-cmd="skip">Skip song</button>
         <button data-cmd="restart">Restart song</button>
+        <button data-cmd="stats">Show/hide stats on TV</button>
+        <button class="gold" data-cmd="awards">End party: show awards</button>
       </div>
       <p class="muted" style="margin:0;font-size:14px">In the Queue tab you can now move any song to the front or remove it.</p>
       <a href="#" id="gLock">Lock host controls</a>
@@ -291,7 +447,6 @@ a{color:var(--mint)}
   <p class="muted">Enter the room code shown on the TV.</p>
   <input id="joinCode" maxlength="6" autocomplete="off" autocapitalize="characters">
   <button class="hot" id="joinGo">Join</button>
-  <a href="./">Or host a party on this screen</a>
 </div>
 
 <div id="toast" class="toast hide"></div>
@@ -299,58 +454,138 @@ a{color:var(--mint)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
+/* ================= config ================= */
+// Host password check (SHA-256 of 'karaokeq|' + password). Ask Claude to change the password.
+const HOST_HASH = '34c400a94e610bd7811456e7eae984e8add97df5fedaff5fd15a78472b3a6a30';
+// Firebase Realtime Database for messages. Empty = use the free ntfy.sh relay (slower, rate-limited).
+const FIREBASE = { databaseURL: 'https://karaoke-queue-2228e-default-rtdb.firebaseio.com', projectId: 'karaoke-queue-2228e' };
+const EMOJI = ['👏','🔥','😂','❤️','🎉','🤯'];
+
 /* ================= shared ================= */
 const $ = id => document.getElementById(id);
 const P = new URLSearchParams(location.search);
-// Free public relay (ntfy.sh) passes messages between the TV and phones. A local test relay is allowed only on localhost.
-const RELAY = (location.hostname === 'localhost' && P.get('relay')) || 'https://ntfy.sh/';
-const PRE = 'karaokeq-v1-';
+const LOCAL = location.hostname === 'localhost' && P.get('relay');
 const BASE = location.origin + location.pathname;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clean = o => JSON.parse(JSON.stringify(o));
 const store = {
   get(k, d){ try{ const v = localStorage.getItem('kq_'+k); return v == null ? d : JSON.parse(v) }catch(e){ return d } },
   set(k, v){ try{ localStorage.setItem('kq_'+k, JSON.stringify(v)) }catch(e){} }
 };
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function uid(n){ const a = crypto.getRandomValues(new Uint8Array(n)); let s=''; for (const x of a) s += ALPHA[x % ALPHA.length]; return s; }
-const CID = store.get('cid') || (() => { const c = uid(10); store.set('cid', c); return c; })();
+const CID = (LOCAL && P.get('cid')) || store.get('cid') || (() => { const c = uid(10); store.set('cid', c); return c; })();
 const thumb = (p, v) => p === 'yt' ? 'https://i.ytimg.com/vi/' + v + '/mqdefault.jpg' : '';
+const who = x => x ? x.s + (x.d ? ' & ' + x.d : '') : '';
+const fmtMin = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; };
 let toastT;
 function toast(msg, ms){ const t = $('toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), ms || 3500); }
+async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
 
-function connect(room, onMsg, onStatus){
-  let es, alive = false;
-  const open = () => {
-    es = new EventSource(RELAY + PRE + room + '/sse');
-    es.onopen = () => { alive = true; onStatus(true); };
-    es.onmessage = e => {
-      try{
-        const m = JSON.parse(e.data);
-        if (m.event && m.event !== 'message') return;
-        if (typeof m.message !== 'string') return;
-        onMsg(JSON.parse(m.message));
-      }catch(err){}
-    };
-    es.onerror = () => {
-      onStatus(false);
-      if (es.readyState === 2){ setTimeout(open, 3000); }
-    };
-  };
-  open();
-  return { close(){ es && es.close(); } };
-}
-async function send(room, obj){
-  const body = JSON.stringify(obj);
-  for (let i = 0; i < 4; i++){
+/* ================= transports =================
+   Host:  hostListen(onMsg, onStatus) · publishState(st) · publishBook(list) · ack(cid, msg)
+   Guest: guestListen(onState, onAck, onBook, onStatus) · toHost(msg) → Promise<bool>
+   'slow' transports are rate limited, so guests throttle reactions there. */
+async function makeTransport(room){
+  if (LOCAL === 'local') return busTransport(room, localBus(room), false);
+  if (FIREBASE.databaseURL){
     try{
-      const r = await fetch(RELAY + PRE + room, { method:'POST', body });
-      if (r.ok) return true;
-      await sleep(r.status === 429 ? 4000*(i+1) : 1500*(i+1));
-    }catch(e){ await sleep(1500*(i+1)); }
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');
+      return fbTransport(room);
+    }catch(e){ console.warn('Firebase failed, using ntfy', e); }
   }
-  return false;
+  return busTransport(room, ntfyBus(room, LOCAL || 'https://ntfy.sh/'), true);
 }
+function fbTransport(room){
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE);
+  const db = firebase.database(), R = db.ref('rooms/' + room), t0 = Date.now();
+  const status = cb => db.ref('.info/connected').on('value', s => cb(!!s.val()));
+  return {
+    slow:false,
+    hostListen(onMsg, onStatus){
+      status(onStatus);
+      R.child('in').remove().finally(() => R.child('in').on('child_added', s => { const m = s.val(); s.ref.remove(); try{ onMsg(m); }catch(e){ console.error(e); } }));
+    },
+    publishState(st){ R.child('state').set(clean(st)); },
+    publishBook(b){ R.child('book').set(clean(b)); },
+    ack(to, m){ R.child('ack/' + to).set(clean(Object.assign({ ts:Date.now() }, m))); },
+    guestListen(onState, onAck, onBook, onStatus){
+      status(onStatus);
+      R.child('state').on('value', s => { const v = s.val(); if (v) onState(v); });
+      R.child('ack/' + CID).on('value', s => { const v = s.val(); if (v && v.ts > t0) onAck(v); });
+      R.child('book').on('value', s => onBook(s.val() || []));
+    },
+    toHost(m){ return R.child('in').push(clean(Object.assign({ f:CID }, m))).then(() => true, () => false); }
+  };
+}
+function ntfyBus(room, relay){
+  const url = relay + 'karaokeq-v1-' + room;
+  return {
+    limit:3800,
+    sub(onMsg, onStatus){
+      let es;
+      const open = () => {
+        es = new EventSource(url + '/sse');
+        es.onopen = () => onStatus(true);
+        es.onmessage = e => { try{ const m = JSON.parse(e.data); if (m.event && m.event !== 'message') return; if (typeof m.message === 'string') onMsg(JSON.parse(m.message)); }catch(err){} };
+        es.onerror = () => { onStatus(false); if (es.readyState === 2) setTimeout(open, 3000); };
+      };
+      open();
+    },
+    async pub(obj){
+      const body = JSON.stringify(obj);
+      for (let i = 0; i < 4; i++){
+        try{ const r = await fetch(url, { method:'POST', body }); if (r.ok) return true; await sleep(r.status === 429 ? 5000*(i+1) : 1500*(i+1)); }
+        catch(e){ await sleep(1500*(i+1)); }
+      }
+      return false;
+    }
+  };
+}
+function localBus(room){
+  const ch = new BroadcastChannel('kq-' + room);
+  return { limit:0, sub(onMsg, onStatus){ ch.onmessage = e => onMsg(e.data); setTimeout(() => onStatus(true), 50); }, async pub(o){ ch.postMessage(clean(o)); return true; } };
+}
+function busTransport(room, bus, slow){
+  let lastState = null, lastBook = null, hiT = null;
+  const trim = st => {
+    if (!bus.limit) return st;
+    const s = clean(st);
+    const size = () => JSON.stringify(s).length;
+    if (size() > bus.limit){ s.lb = (s.lb || []).slice(0, 5); }
+    while (size() > bus.limit && s.q && s.q.length) s.q.pop();
+    return s;
+  };
+  return {
+    slow,
+    hostListen(onMsg, onStatus){
+      bus.sub(d => {
+        if (!d || d.h) return;
+        if (d.t === 'hi'){ clearTimeout(hiT); hiT = setTimeout(() => { if (lastState) bus.pub(Object.assign({ t:'st', h:1 }, trim(lastState))); if (lastBook && !bus.limit) bus.pub({ t:'book', h:1, b:lastBook }); }, 600); return; }
+        onMsg(d);
+      }, onStatus);
+    },
+    publishState(st){ lastState = st; bus.pub(Object.assign({ t:'st', h:1 }, trim(st))); },
+    publishBook(b){ lastBook = b; if (!bus.limit) bus.pub({ t:'book', h:1, b }); },
+    ack(to, m){ bus.pub(Object.assign({ t:'ack', h:1, to }, m)); },
+    guestListen(onState, onAck, onBook, onStatus){
+      let got = false, n = 0;
+      const hello = () => { bus.pub({ t:'hi', f:CID }); if (!got && ++n < 6) setTimeout(hello, 5000); };
+      bus.sub(d => {
+        if (!d || !d.h) return;
+        if (d.t === 'st'){ got = true; onState(d); }
+        else if (d.t === 'book') onBook(d.b || []);
+        else if (d.t === 'ack' && d.to === CID) onAck(d);
+      }, ok => { onStatus(ok); if (ok && !got) hello(); });
+    },
+    toHost(m){ return bus.pub(Object.assign({ f:CID }, m)); }
+  };
+}
+
+/* ================= helpers ================= */
 function parseLink(u){
   u = (u || '').trim(); if (!u) return null;
   if (/^[\w-]{11}$/.test(u)) return { p:'yt', v:u };
@@ -376,19 +611,47 @@ function qr(el, text, size){
   if (window.QRCode) new QRCode(el, { text, width:size, height:size, colorDark:'#0e0c16', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M });
   else el.textContent = text;
 }
+function starStr(avg){ const n = Math.round(avg || 0); return '★'.repeat(n) + '<i>' + '★'.repeat(5 - n) + '</i>'; }
+function tilesHtml(st){
+  st = st || {};
+  const T = [[st.songs || 0, 'songs sung'], [st.singers || 0, 'singers'], [st.mins || '0 min', 'singing time'], [st.wait || '–', 'avg wait'], [st.sph || '–', 'songs per hour'], [st.reacts || 0, 'reactions'], [st.crowd ? st.crowd + '★' : '–', 'avg crowd rating'], [st.skips != null ? st.skips + '%' : '–', 'skipped']];
+  return T.map(t => '<div class="tile"><b>' + esc(t[0]) + '</b><span>' + t[1] + '</span></div>').join('');
+}
+function lbHtml(lb){
+  lb = lb || [];
+  if (!lb.length) return '<li><span></span><span class="muted">No singers yet</span><span></span></li>';
+  return lb.map((x, i) => '<li><span class="n">' + (i + 1) + '</span><span><b>' + esc(x.s) + '</b> <span class="muted" style="font-size:13px">' + x.n + ' song' + (x.n > 1 ? 's' : '') + ' · ' + (x.r || 0) + ' reactions</span></span><span class="sc">' + (x.sc != null ? x.sc : '–') + '</span></li>').join('');
+}
+
+/* ================= HOST PASSWORD GATE ================= */
+async function gate(){
+  if (store.get('hostok', '') === HOST_HASH) return host();
+  $('lock').classList.remove('hide');
+  const go = async () => {
+    const h = await sha('karaokeq|' + $('lockPw').value.trim());
+    if (h === HOST_HASH){ store.set('hostok', HOST_HASH); $('lock').classList.add('hide'); host(); }
+    else { toast('Wrong password'); $('lockPw').select(); }
+  };
+  $('lockGo').onclick = go;
+  $('lockPw').onkeydown = e => { if (e.key === 'Enter') go(); };
+  $('lockPw').focus();
+}
 
 /* ================= HOST ================= */
-function host(){
+async function host(){
   $('host').classList.remove('hide');
   const saved = store.get('host', null);
   const S = Object.assign({
     room: uid(6), pin: String(1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000)),
-    songs: [], sung: {}, now: null,
-    fair: true, max: 3, gap: 10, key: '', zoom: 'auto'
+    songs: [], sung: {}, now: null, log: [], started: Date.now(),
+    fair: true, max: 3, gap: 10, key: '', zoom: 'auto', theme: '', res: true, sfx: true
   }, saved || {});
-  if (S.now){ S.now.top = Date.now(); S.songs.push(S.now); S.now = null; }
-  let phase = 'start';          // start | idle | next | playing | paused
-  let pending = null, countT = null, ytP = null, vmP = null, ytReady = false, conn;
+  if (!S.log) S.log = [];
+  if (S.now){ S.now.top = Date.now(); delete S.now.start; S.songs.push(S.now); S.now = null; }
+  let book = store.get('book', {});   // v -> {p,t,plays,best,last}
+  let phase = 'start';                 // start | idle | next | playing | paused | results
+  let pending = null, countT = null, resT = null, ytP = null, vmP = null, ytReady = false, T = null;
+  let lastDone = null;                 // log entry shown on the results screen / open for rating
   const save = () => store.set('host', S);
   const guestUrl = () => BASE + '?room=' + S.room;
 
@@ -406,23 +669,91 @@ function host(){
     return pinned.concat(keyed.map(k => k.x));
   }
 
-  /* --- relay --- */
+  /* --- scoring & stats --- */
+  function crowdAvg(e){ const v = Object.values(e.ratings || {}); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+  function perf(e){
+    const c = crowdAvg(e), v = e.voice ? e.voice.score : null;
+    if (c == null && v == null) return null;
+    if (c == null) return Math.round(v);
+    const cs = (c - 1) / 4 * 100;
+    return Math.round(v == null ? cs : cs * .6 + v * .4);
+  }
+  function stats(){
+    const L = S.log.filter(e => !e.skipped);
+    const names = new Set(); L.forEach(e => { names.add(e.s.toLowerCase()); if (e.d) names.add(e.d.toLowerCase()); });
+    const sing = L.reduce((a, e) => a + Math.max(0, (e.end || Date.now()) - e.start), 0);
+    const waits = L.filter(e => e.a).map(e => e.start - e.a);
+    const hrs = (Date.now() - S.started) / 3600000;
+    const ratings = L.flatMap(e => Object.values(e.ratings || {}));
+    const reacts = S.log.reduce((a, e) => a + (e.reacts || 0), 0);
+    const st = {
+      songs: L.length, singers: names.size, mins: fmtMin(sing),
+      wait: waits.length ? fmtMin(waits.reduce((a, b) => a + b, 0) / waits.length) : null,
+      sph: hrs > .1 && L.length ? (L.length / hrs).toFixed(1) : null,
+      reacts, crowd: ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1) : null,
+      skips: S.log.length ? Math.round(S.log.filter(e => e.skipped).length / S.log.length * 100) : null
+    };
+    const by = {};
+    L.forEach(e => [e.s, e.d].filter(Boolean).forEach(nm => {
+      const k = nm.toLowerCase(); const b = by[k] || (by[k] = { s:nm, n:0, r:0, scores:[] });
+      b.n++; b.r += e.reacts || 0; const p = perf(e); if (p != null) b.scores.push(p);
+    }));
+    const lb = Object.values(by).map(b => ({ s:b.s, n:b.n, r:b.r, sc: b.scores.length ? Math.round(b.scores.reduce((a, c) => a + c, 0) / b.scores.length) : null }))
+      .sort((a, b) => ((b.sc ?? -1) - (a.sc ?? -1)) || (b.n - a.n) || (b.r - a.r)).slice(0, 10);
+    return { st, lb };
+  }
+  function awards(){
+    const L = S.log.filter(e => !e.skipped);
+    const { lb } = stats();
+    const A = [];
+    const scored = lb.filter(x => x.sc != null);
+    if (scored.length) A.push(['🏆', 'Star of the night', scored[0].s, 'Best average performance score: ' + scored[0].sc]);
+    const fav = [...lb].sort((a, b) => b.r - a.r)[0];
+    if (fav && fav.r) A.push(['❤️', 'Crowd favourite', fav.s, fav.r + ' reactions from the crowd']);
+    const most = [...lb].sort((a, b) => b.n - a.n)[0];
+    if (most) A.push(['🎤', 'Marathon singer', most.s, most.n + ' songs tonight']);
+    const voice = L.filter(e => e.voice).sort((a, b) => b.voice.score - a.voice.score)[0];
+    if (voice) A.push(['🎯', 'Golden voice', who(voice), 'Voice score ' + voice.voice.score + ' on "' + voice.t.slice(0, 40) + '"']);
+    const hype = [...L].sort((a, b) => (b.reacts || 0) - (a.reacts || 0))[0];
+    if (hype && hype.reacts) A.push(['🔥', 'Song of the night', who(hype), '"' + hype.t.slice(0, 50) + '" got ' + hype.reacts + ' reactions']);
+    const dare = {}; L.filter(e => e.r).forEach(e => dare[e.s] = (dare[e.s] || 0) + 1);
+    const dd = Object.entries(dare).sort((a, b) => b[1] - a[1])[0];
+    if (dd) A.push(['🎲', 'Roulette daredevil', dd[0], dd[1] + ' roulette song' + (dd[1] > 1 ? 's' : '')]);
+    const duets = L.filter(e => e.d && perf(e) != null).sort((a, b) => perf(b) - perf(a))[0];
+    if (duets) A.push(['👯', 'Dynamic duo', who(duets), 'Best duet, score ' + perf(duets)]);
+    const { st } = stats();
+    A.push(['📊', 'The party in numbers', st.songs + ' songs', st.singers + ' singers · ' + st.mins + ' of singing · ' + st.reacts + ' reactions']);
+    return A;
+  }
+
+  /* --- broadcasting --- */
   let bT = null, lastB = 0;
   function broadcast(){
-    if (bT) return;
+    if (bT || !T) return;
     bT = setTimeout(() => {
       bT = null; lastB = Date.now();
-      const sh = x => x && [x.id, x.v, x.p, x.t.slice(0, 60), x.s.slice(0, 20), x.c];
-      const msg = { t:'st', h:1, ph:phase, now: sh(S.now || pending), q: ordered().slice(0, 30).map(sh), n:S.songs.length, k:S.key || '' };
-      while (JSON.stringify(msg).length > 3800 && msg.q.length) msg.q.pop();
-      send(S.room, msg);
-    }, Math.max(400, lastB + 1500 - Date.now()));
+      const sh = x => x && { id:x.id, v:x.v, p:x.p, t:x.t.slice(0, 70), s:x.s, d:x.d || '', c:x.c, r:x.r ? 1 : 0 };
+      const cur = S.now || pending;
+      const rt = S.now && (phase === 'playing' || phase === 'paused') ? S.now : lastDone;
+      const { st, lb } = stats();
+      T.publishState({
+        ph:phase, now: sh(cur) || null, q: ordered().slice(0, 30).map(sh), n:S.songs.length, k:S.key || '', th:S.theme || '',
+        rate: rt ? { id:rt.id, s:who(rt), c:rt.c } : null,
+        last: lastDone ? { id:lastDone.id, s:who(lastDone), t:lastDone.t.slice(0, 70), sc:perf(lastDone), cr:crowdAvg(lastDone), vo:lastDone.voice ? lastDone.voice.score : null, re:lastDone.reacts || 0 } : null,
+        st, lb, ts:Date.now()
+      });
+    }, Math.max(T && T.slow ? 400 : 150, lastB + (T && T.slow ? 1500 : 300) - Date.now()));
   }
-  function reply(to, ok, msg){ send(S.room, { t:'ack', h:1, to, ok, msg }); }
+  function publishBook(){
+    if (!T) return;
+    const list = Object.entries(book).map(([v, b]) => ({ v, p:b.p, t:b.t.slice(0, 80), n:b.plays, b:b.best ?? null })).sort((a, b) => b.n - a.n).slice(0, 300);
+    T.publishBook(list);
+  }
+  function reply(to, ok, msg){ T && T.ack(to, { ok, msg }); }
 
+  /* --- incoming --- */
   function onMsg(d){
-    if (!d || d.h) return;
-    if (d.t === 'hi'){ broadcast(); return; }
+    if (!d) return;
     if (d.t === 'add' && d.song){
       const s = d.song;
       if (!/^[\w-]{5,12}$/.test(s.v) || !['yt','vm'].includes(s.p) || !s.id) return;
@@ -431,14 +762,39 @@ function host(){
       if (S.songs.some(x => x.v === s.v)) return reply(d.f, false, 'That song is already in the queue.');
       const mine = S.songs.filter(x => x.c === d.f).length;
       if (mine >= S.max) return reply(d.f, false, 'You already have ' + mine + ' song' + (mine > 1 ? 's' : '') + ' waiting. Add more after you sing!');
-      S.songs.push({ id:String(s.id).slice(0, 16), v:s.v, p:s.p, t:String(s.t || 'Song').slice(0, 100), s:name, c:String(d.f).slice(0, 16), a:Date.now(), top:0 });
+      S.songs.push({ id:String(s.id).slice(0, 16), v:s.v, p:s.p, t:String(s.t || 'Song').slice(0, 100), s:name, d:String(s.d || '').slice(0, 20).trim(), r:s.r ? 1 : 0, c:String(d.f).slice(0, 16), a:Date.now(), top:0 });
       save(); render(); broadcast();
-      toast(name + ' added a song');
+      toast(name + (s.r ? ' spun the roulette!' : ' added a song'));
       if (phase === 'idle') next();
       return;
     }
+    if (d.t === 'react'){
+      const e = EMOJI[d.e | 0]; if (!e) return;
+      floatEmoji(e, String(d.n || '').slice(0, 12));
+      const tgt = (phase === 'playing' || phase === 'paused') ? S.now : (phase === 'results' ? lastDone : null);
+      if (tgt){ tgt.reacts = (tgt.reacts || 0) + 1; if (phase === 'results') $('rsReact').textContent = tgt.reacts; save(); broadcast(); }
+      return;
+    }
+    if (d.t === 'rate'){
+      const n = Math.max(1, Math.min(5, d.n | 0));
+      const e = (S.now && S.now.id === d.id) ? S.now : S.log.find(x => x.id === d.id);
+      if (!e || e.c === d.f) return;
+      e.ratings = e.ratings || {}; e.ratings[d.f] = n; save();
+      if (phase === 'results' && lastDone === e) showResults(e, true);
+      broadcast(); return;
+    }
+    if (d.t === 'voice'){
+      const e = (S.now && S.now.id === d.id) ? S.now : S.log.find(x => x.id === d.id);
+      if (!e || e.c !== d.f) return;
+      const sc = Math.max(0, Math.min(100, d.score | 0));
+      e.voice = { score:sc, tune:d.tune | 0, steady:d.steady | 0, range:d.range | 0 };
+      save(); toast(who(e) + "'s voice score: " + sc);
+      if (phase === 'results' && lastDone === e) showResults(e, true);
+      if (book[e.v] && e.end) book[e.v].best = Math.max(book[e.v].best || 0, perf(e) || 0);
+      broadcast(); return;
+    }
     if (d.t === 'del'){
-      const i = S.songs.findIndex(x => x.id === d.id && (x.c === d.f || d.pin === S.pin));
+      const i = S.songs.findIndex(x => x.id === d.id && (x.c === d.f || String(d.pin) === S.pin));
       if (i >= 0){ S.songs.splice(i, 1); save(); render(); broadcast(); }
       return;
     }
@@ -449,18 +805,47 @@ function host(){
       else if (d.c === 'pause') pause(true);
       else if (d.c === 'play') pause(false);
       else if (d.c === 'restart') restart();
+      else if (d.c === 'stats') toggleStats();
+      else if (d.c === 'awards') showAwards();
       else if (d.c === 'top'){ const x = S.songs.find(x => x.id === d.id); if (x){ x.top = Date.now(); save(); render(); broadcast(); } }
     }
   }
   function setConn(ok){ $('hConn').innerHTML = '<span class="dot' + (ok ? ' on' : '') + '"></span>' + (ok ? 'Live' : 'Reconnecting…'); }
-  function startRoom(){
-    conn && conn.close();
-    conn = connect(S.room, onMsg, setConn);
+  async function startRoom(){
     $('hCode').textContent = $('hCode2').textContent = S.room;
     $('joinUrl').textContent = (BASE + '?join').replace(/^https?:\/\//, '');
     $('idleUrl').textContent = 'or open ' + (BASE + '?join').replace(/^https?:\/\//, '') + ' and enter ' + S.room;
     qr($('qrSmall'), guestUrl(), 110);
     qr($('qrBig'), guestUrl(), 280);
+    T = await makeTransport(S.room);
+    T.hostListen(onMsg, setConn);
+    broadcast(); publishBook();
+  }
+
+  /* --- effects --- */
+  function floatEmoji(e, name){
+    const box = $('fx'); if (box.childElementCount > 40) return;
+    const s = document.createElement('span');
+    s.textContent = e;
+    if (name){ const em = document.createElement('em'); em.textContent = name; s.appendChild(em); }
+    s.style.left = (5 + Math.random() * 85) + '%';
+    s.style.setProperty('--rot', (Math.random() * 40 - 20) + 'deg');
+    box.appendChild(s); setTimeout(() => s.remove(), 3300);
+  }
+  let AC = null;
+  function audio(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); }catch(e){} return AC; }
+  function noise(ac, dur){ const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; return s; }
+  function drumroll(secs){
+    const ac = S.sfx && audio(); if (!ac) return;
+    const t0 = ac.currentTime, hits = Math.floor(secs * 18);
+    for (let i = 0; i < hits; i++){
+      const t = t0 + i / 18, n = noise(ac, .06), f = ac.createBiquadFilter(), g = ac.createGain();
+      f.type = 'bandpass'; f.frequency.value = 1800; g.gain.setValueAtTime(.05 + .35 * i / hits, t); g.gain.exponentialRampToValueAtTime(.001, t + .06);
+      n.connect(f).connect(g).connect(ac.destination); n.start(t);
+    }
+    const tc = t0 + secs, c = noise(ac, 2.2), f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = 'highpass'; f.frequency.value = 3500; g.gain.setValueAtTime(.5, tc); g.gain.exponentialRampToValueAtTime(.001, tc + 2.1);
+    c.connect(f).connect(g).connect(ac.destination); c.start(tc);
   }
 
   /* --- players --- */
@@ -471,16 +856,16 @@ function host(){
       events:{
         onReady(){ ytReady = true; },
         onStateChange(e){
-          if (e.data === 0 && pending === null && S.now && S.now.p === 'yt') next();
-          if (e.data === 1 && phase !== 'playing'){ phase = 'playing'; ui(); broadcast(); }
+          if (e.data === 0 && S.now && S.now.p === 'yt') finish('ended');
+          if (e.data === 1 && phase === 'paused'){ phase = 'playing'; ui(); broadcast(); }
           if (e.data === 2 && phase === 'playing'){ phase = 'paused'; ui(); broadcast(); }
         },
-        onError(e){ if (S.now && S.now.p === 'yt'){ const why = [101,150].includes(e.data) ? "the owner doesn't allow it to play outside YouTube" : "it isn't available"; toast('Skipped "' + S.now.t + '": ' + why, 6000); next(); } }
+        onError(e){ if (S.now && S.now.p === 'yt'){ const why = [101,150].includes(e.data) ? "the owner doesn't allow it to play outside YouTube" : "it isn't available"; toast('Skipped "' + S.now.t + '": ' + why, 6000); finish('error'); } }
       }
     });
   };
-  const ytTag = document.createElement('script'); ytTag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(ytTag);
-  const vmTag = document.createElement('script'); vmTag.src = 'https://player.vimeo.com/api/player.js'; document.head.appendChild(vmTag);
+  loadScript('https://www.youtube.com/iframe_api').catch(() => {});
+  loadScript('https://player.vimeo.com/api/player.js').catch(() => {});
 
   function stopAll(){
     try{ ytP && ytReady && ytP.stopVideo(); }catch(e){}
@@ -488,7 +873,8 @@ function host(){
     $('vmWrap').innerHTML = '';
   }
   function play(song){
-    stopAll();
+    stopAll(); clearInterval(countT);
+    song.start = Date.now(); song.reacts = song.reacts || 0; song.ratings = song.ratings || {};
     S.now = song; pending = null; phase = 'playing'; save();
     if (song.p === 'yt'){
       $('ytWrap').classList.remove('hide');
@@ -503,15 +889,49 @@ function host(){
       const hook = () => {
         if (!window.Vimeo) return setTimeout(hook, 400);
         vmP = new Vimeo.Player(f);
-        vmP.on('ended', () => { if (S.now && S.now.id === song.id) next(); });
-        vmP.on('error', () => { toast('Skipped "' + song.t + '": it can\'t be played here', 6000); next(); });
+        vmP.on('ended', () => { if (S.now && S.now.id === song.id) finish('ended'); });
+        vmP.on('error', () => { toast('Skipped "' + song.t + '": it can\'t be played here', 6000); finish('error'); });
       };
       hook();
     }
     ui(); render(); broadcast();
   }
+  // a song stops: 'ended' naturally, 'skip' by the host, 'error' could not play
+  function finish(how){
+    const e = S.now; if (!e) return next();
+    S.now = null; stopAll();
+    e.end = Date.now();
+    const dur = e.end - e.start;
+    if (how !== 'error'){
+      e.skipped = how === 'skip' && dur < 45000;
+      S.log.push(e);
+      if (!e.skipped){
+        const b = book[e.v] || (book[e.v] = { p:e.p, t:e.t, plays:0, best:null });
+        b.plays++; b.t = e.t; const p = perf(e); if (p != null) b.best = Math.max(b.best || 0, p);
+        store.set('book', book); publishBook();
+      }
+      lastDone = e;
+    }
+    save();
+    if (how !== 'error' && !e.skipped && S.res) showResults(e); else next();
+  }
+  function showResults(e, update){
+    lastDone = e;
+    if (!update){
+      phase = 'results'; ui(); render(); broadcast();
+      clearTimeout(resT); resT = setTimeout(() => { if (phase === 'results') next(); }, 12000);
+    }
+    $('rsWho').textContent = who(e);
+    $('rsSong').textContent = e.t;
+    const c = crowdAvg(e), p = perf(e);
+    $('rsStars').innerHTML = c ? starStr(c) : '<i>★★★★★</i>';
+    $('rsScore').textContent = p != null ? p : '–';
+    $('rsCrowd').textContent = c ? c.toFixed(1) + '★ (' + Object.keys(e.ratings).length + ')' : '–';
+    $('rsVoice').textContent = e.voice ? e.voice.score : '–';
+    $('rsReact').textContent = e.reacts || 0;
+  }
   function next(){
-    clearInterval(countT);
+    clearInterval(countT); clearTimeout(resT);
     stopAll();
     S.now = null;
     const list = ordered();
@@ -520,17 +940,23 @@ function host(){
     S.songs = S.songs.filter(x => x.id !== song.id);
     const k = song.s.toLowerCase().trim(); S.sung[k] = (S.sung[k] || 0) + 1;
     pending = song; phase = 'next'; save();
-    $('nxWho').textContent = song.s;
+    $('nxLbl').textContent = song.r ? 'Roulette! Next up' : 'Next up';
+    $('nxWho').textContent = who(song);
     $('nxSong').textContent = song.t;
+    const ov = $('ovNext'); ov.classList.remove('go'); void ov.offsetWidth; ov.classList.add('go');
     let n = S.gap;
     $('nxCount').textContent = n > 0 ? n : '';
-    if (n > 0) countT = setInterval(() => { n--; $('nxCount').textContent = n; if (n <= 0){ clearInterval(countT); play(pending); } }, 1000);
+    if (n > 0){
+      countT = setInterval(() => { n--; $('nxCount').textContent = n; if (n === 3) drumroll(2.6); if (n <= 0){ clearInterval(countT); play(pending); } }, 1000);
+      if (n <= 3) drumroll(n - .4);
+    }
     ui(); render(); broadcast();
     setTimeout(() => $('nxGo').focus(), 50);
   }
   function skip(){
     if (phase === 'next' && pending){ clearInterval(countT); pending = null; next(); }
-    else if (phase === 'playing' || phase === 'paused') next();
+    else if (phase === 'playing' || phase === 'paused') finish('skip');
+    else if (phase === 'results') next();
   }
   function pause(on){
     if (phase !== 'playing' && phase !== 'paused') return;
@@ -544,46 +970,89 @@ function host(){
     try{ if (S.now.p === 'yt') ytP.seekTo(0, true); else if (vmP) vmP.setCurrentTime(0); }catch(e){}
   }
 
+  /* --- stats & awards screens --- */
+  function statsHtml(){
+    const { st, lb } = stats();
+    const hist = store.get('history', []);
+    const allSongs = hist.reduce((a, h) => a + h.songs, 0) + st.songs;
+    const top = Object.entries(book).sort((a, b) => b[1].plays - a[1].plays).slice(0, 5);
+    return '<div class="big" style="font-size:clamp(28px,4vw,52px);text-align:left">Tonight\'s stats</div>' +
+      '<div class="tiles">' + tilesHtml(st) + '</div>' +
+      '<div class="cols"><div><h3 class="lbl" style="font-size:16px;margin-bottom:8px">Leaderboard</h3><ul class="lb">' + lbHtml(lb) + '</ul></div>' +
+      '<div><h3 class="lbl" style="font-size:16px;margin-bottom:8px">All-time</h3><div class="tiles"><div class="tile"><b>' + (hist.length + 1) + '</b><span>parties</span></div><div class="tile"><b>' + allSongs + '</b><span>songs sung</span></div><div class="tile"><b>' + Object.keys(book).length + '</b><span>songs in songbook</span></div></div>' +
+      '<h3 class="lbl" style="font-size:16px;margin:14px 0 8px">Most-sung songs</h3><ul class="lb">' + (top.length ? top.map((x, i) => '<li><span class="n">' + (i + 1) + '</span><span>' + esc(x[1].t) + '</span><span class="sc">' + x[1].plays + '×</span></li>').join('') : '<li><span></span><span class="muted">Nothing yet</span><span></span></li>') + '</ul></div></div>' +
+      '<div class="row" style="justify-content:flex-start"><button class="hot" id="stClose">Close stats</button></div>';
+  }
+  function toggleStats(force){
+    const o = $('ovStats'), show = force != null ? force : o.classList.contains('hide');
+    if (show){ $('statsBody').innerHTML = statsHtml(); $('stClose').onclick = () => toggleStats(false); }
+    o.classList.toggle('hide', !show);
+  }
+  function showAwards(){
+    const A = awards();
+    $('awardsBody').innerHTML = A.map((a, i) => '<div class="award" style="animation-delay:' + (i * .35) + 's"><div class="ic">' + a[0] + '</div><h3>' + esc(a[1]) + '</h3><div class="w">' + esc(a[2]) + '</div><div class="why">' + esc(a[3]) + '</div></div>').join('');
+    $('ovAwards').classList.remove('hide'); drumroll(1.5);
+    $('setModal').classList.add('hide');
+  }
+  function newParty(){
+    const { st } = stats();
+    if (st.songs){ const h = store.get('history', []); h.push({ date:new Date().toLocaleDateString(), songs:st.songs, singers:st.singers, top:(stats().lb[0] || {}).s || '' }); store.set('history', h.slice(-100)); }
+    S.log = []; S.sung = {}; S.songs = []; S.started = Date.now(); S.room = uid(6); lastDone = null;
+    save(); $('ovAwards').classList.add('hide'); phase = 'idle'; ui(); render(); startRoom();
+    toast('New party! New room code: ' + S.room, 6000);
+  }
+
   /* --- UI --- */
   function ui(){
     $('ovStart').classList.toggle('hide', phase !== 'start');
     $('ovIdle').classList.toggle('hide', phase !== 'idle');
     $('ovNext').classList.toggle('hide', phase !== 'next');
+    $('ovRes').classList.toggle('hide', phase !== 'results');
     $('hPause').textContent = phase === 'paused' ? 'Play' : 'Pause';
+    $('themeBar').textContent = S.theme || '';
   }
   function render(){
     const cur = S.now || pending;
-    $('nowWho').textContent = cur ? cur.s : '—';
+    $('nowWho').textContent = cur ? who(cur) : '—';
     $('nowT').textContent = cur ? cur.t : 'Nobody yet';
+    $('nowMeta').textContent = cur && S.now ? (S.now.reacts ? S.now.reacts + ' reactions' : '') + (S.now.r ? '  · roulette dare!' : '') : '';
     const list = ordered();
     $('upCount').textContent = list.length ? '(' + list.length + ')' : '';
     $('upList').innerHTML = list.length
-      ? list.map((x, i) => '<li><span class="n">' + (i + 1) + '</span><div><div class="s">' + esc(x.s) + '</div><div class="t">' + esc(x.t) + '</div></div></li>').join('')
+      ? list.map((x, i) => '<li><span class="n">' + (i + 1) + '</span><div><div class="s">' + esc(who(x)) + (x.r ? ' <span class="tag gold">roulette</span>' : '') + '</div><div class="t">' + esc(x.t) + '</div></div></li>').join('')
       : '<li><span></span><div class="muted">Queue is empty. Scan the code below!</div></li>';
     const tk = $('ticker');
-    if (list.length && (phase === 'playing' || phase === 'paused')){ tk.classList.remove('hide'); tk.innerHTML = 'Up next: <b>' + esc(list[0].s) + '</b> · ' + esc(list[0].t); }
+    if (list.length && (phase === 'playing' || phase === 'paused')){ tk.classList.remove('hide'); tk.innerHTML = 'Up next: <b>' + esc(who(list[0])) + '</b> · ' + esc(list[0].t); }
     else tk.classList.add('hide');
   }
+  setInterval(() => { if (S.now) $('nowMeta').textContent = (S.now.reacts ? S.now.reacts + ' reactions' : '') + (S.now.r ? '  · roulette dare!' : ''); }, 2000);
 
-  $('startBtn').onclick = () => { phase = 'idle'; ui(); next(); };
+  $('startBtn').onclick = () => { audio(); phase = 'idle'; ui(); next(); };
   $('nxGo').onclick = () => { clearInterval(countT); if (pending) play(pending); };
   $('nxSkip').onclick = () => { clearInterval(countT); pending = null; next(); };
   $('hSkip').onclick = skip;
   $('hPause').onclick = () => pause(phase === 'playing');
+  $('hStats').onclick = () => toggleStats();
   $('hWide').onclick = () => { const w = $('stage').classList.toggle('wide'); $('hWide').textContent = w ? 'Show list' : 'Hide list'; };
   $('hFull').onclick = () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen && d.documentElement.requestFullscreen().catch(() => {}); };
+  $('awClose').onclick = () => $('ovAwards').classList.add('hide');
+  $('awNew').onclick = newParty;
   $('hSet').onclick = () => {
-    $('sZoom').value = String(S.zoom || 'auto'); $('sPin').value = S.pin; $('sFair').checked = S.fair; $('sMax').value = String(S.max); $('sGap').value = String(S.gap); $('sKey').value = S.key;
-    $('setModal').classList.remove('hide'); $('sPin').focus();
+    $('sTheme').value = S.theme || ''; $('sZoom').value = String(S.zoom || 'auto'); $('sPin').value = S.pin; $('sFair').checked = S.fair; $('sRes').checked = S.res !== false; $('sSfx').checked = S.sfx !== false;
+    $('sMax').value = String(S.max); $('sGap').value = String(S.gap); $('sKey').value = S.key;
+    $('setModal').classList.remove('hide'); $('sTheme').focus();
   };
   $('sClose').onclick = () => {
     S.pin = ($('sPin').value.replace(/\D/g, '') || S.pin).slice(0, 6);
-    S.zoom = $('sZoom').value; fit();
-    S.fair = $('sFair').checked; S.max = +$('sMax').value; S.gap = +$('sGap').value; S.key = $('sKey').value.trim();
-    save(); render(); broadcast(); $('setModal').classList.add('hide');
+    S.theme = $('sTheme').value.trim().slice(0, 40); S.zoom = $('sZoom').value; fit();
+    S.fair = $('sFair').checked; S.res = $('sRes').checked; S.sfx = $('sSfx').checked;
+    S.max = +$('sMax').value; S.gap = +$('sGap').value; S.key = $('sKey').value.trim();
+    save(); ui(); render(); broadcast(); $('setModal').classList.add('hide');
   };
-  $('sClear').onclick = () => { S.songs = []; S.sung = {}; save(); render(); broadcast(); toast('Queue cleared'); };
+  $('sAwards').onclick = showAwards;
+  $('sClear').onclick = () => { S.songs = []; save(); render(); broadcast(); toast('Queue cleared'); };
   $('sNewRoom').onclick = () => { S.room = uid(6); save(); startRoom(); toast('New room code: ' + S.room); };
+  $('sBook').onclick = () => { book = {}; store.set('book', book); publishBook(); toast('Songbook cleared'); };
 
   // Scale the whole TV screen so it always fits, whatever resolution the TV browser reports
   function fit(){
@@ -599,80 +1068,218 @@ function host(){
   document.addEventListener('fullscreenchange', () => setTimeout(fit, 200));
   fit();
 
-  startRoom(); ui(); render();
+  if (LOCAL) window.__kq = { finish, S };   // test hook, only on a local test server
+  ui(); render();
+  await startRoom();
+}
+
+/* ================= VOICE SCORE (singer's phone) ================= */
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function pitchOf(buf, rate){
+  // autocorrelation pitch detector; returns {f, clarity} or null
+  let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / buf.length); if (rms < 0.015) return null;
+  const minLag = Math.floor(rate / 1000), maxLag = Math.floor(rate / 80), n = buf.length - maxLag;
+  let best = -1, bestLag = 0, r0 = 0;
+  for (let i = 0; i < n; i++) r0 += buf[i] * buf[i];
+  const corr = new Float32Array(maxLag + 2);
+  for (let lag = minLag; lag <= maxLag + 1; lag++){
+    let s = 0; for (let i = 0; i < n; i++) s += buf[i] * buf[i + lag];
+    corr[lag] = s / r0;
+  }
+  for (let lag = minLag + 1; lag <= maxLag; lag++){
+    if (corr[lag] > corr[lag - 1] && corr[lag] >= corr[lag + 1] && corr[lag] > best){ best = corr[lag]; bestLag = lag; if (best > .93) break; }
+  }
+  if (best < .8) return null;
+  const a = corr[bestLag - 1], b = corr[bestLag], c = corr[bestLag + 1], sh = (a - c) / (2 * (a - 2 * b + c)) || 0;
+  return { f: rate / (bestLag + sh), clarity: best, rms };
+}
+function voiceScorer(onLive){
+  let ctx, an, stream, timer, frames = 0, voiced = 0, inTune = 0, steady = 0, prev = null;
+  const midis = [];
+  return {
+    async start(){
+      stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+      ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+      an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.fftSize);
+      timer = setInterval(() => {
+        an.getFloatTimeDomainData(buf); frames++;
+        const p = pitchOf(buf, ctx.sampleRate);
+        if (!p){ prev = null; onLive(null, this.summary()); return; }
+        voiced++;
+        const m = 69 + 12 * Math.log2(p.f / 440), near = Math.round(m), cents = (m - near) * 100;
+        if (Math.abs(cents) <= 25) inTune++;
+        if (prev != null && Math.abs(m - prev) < .35) steady++;
+        prev = m; midis.push(m);
+        onLive({ note: NOTES[(near % 12 + 12) % 12] + (Math.floor(near / 12) - 1), cents }, this.summary());
+      }, 60);
+    },
+    summary(){
+      const tune = voiced ? Math.round(inTune / voiced * 100) : 0;
+      const st = voiced > 1 ? Math.round(steady / voiced * 100) : 0;
+      let range = 0;
+      if (midis.length > 10){ const s = [...midis].sort((a, b) => a - b); range = Math.round(s[Math.floor(s.length * .95)] - s[Math.floor(s.length * .05)]); }
+      const singing = frames ? voiced / frames : 0;
+      // score: hitting notes counts most, then steadiness, then a little for range and actually singing
+      const score = Math.round(Math.min(100, tune * .55 + st * .25 + Math.min(range, 12) / 12 * 10 + Math.min(singing / .5, 1) * 10));
+      return { score, tune, steady:st, range, voiced };
+    },
+    stop(){ clearInterval(timer); try{ stream.getTracks().forEach(t => t.stop()); ctx.close(); }catch(e){} return this.summary(); }
+  };
 }
 
 /* ================= GUEST ================= */
-function guest(room){
+async function guest(room){
   $('guest').classList.remove('hide');
   let name = store.get('name', '');
   let pin = store.get('pin_' + room, '');
-  let st = null, lastBanner = '', waiting = {};
+  let st = null, lastBanner = '', waiting = {}, book = [], T = null, rated = store.get('rated_' + room, {});
   const askName = () => { $('nameIn').value = name; $('nameModal').classList.remove('hide'); setTimeout(() => $('nameIn').focus(), 50); };
   $('nameGo').onclick = () => { const v = $('nameIn').value.trim().slice(0, 20); if (!v) return; name = v; store.set('name', v); $('gName').textContent = v; $('nameModal').classList.add('hide'); };
   $('nameIn').onkeydown = e => { if (e.key === 'Enter') $('nameGo').click(); };
   $('gRename').onclick = e => { e.preventDefault(); askName(); };
   if (!name) askName(); else $('gName').textContent = name;
 
-  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-    ['add', 'queue', 'hostT'].forEach(t => $('tab-' + t).classList.toggle('hide', t !== b.dataset.tab));
-  });
+  const tabs = ['add', 'queue', 'live', 'book', 'stats', 'hostT'];
+  function showTab(t){
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
+    tabs.forEach(x => $('tab-' + x).classList.toggle('hide', x !== t));
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  $('gHostBtn').onclick = () => showTab('hostT');
 
+  const send = m => T ? T.toHost(m) : Promise.resolve(false);
   let gotState = false;
-  const conn = connect(room, d => {
-    if (!d || !d.h) return;
-    if (d.t === 'st'){ gotState = true; st = d; renderG(); }
-    if (d.t === 'ack' && d.to === CID){
-      if (d.msg === 'pin-ok'){ unlocked(true); toast('Host controls unlocked'); }
-      else if (!d.ok){ toast(d.msg, 5000); if (/PIN/.test(d.msg)){ pin = ''; store.set('pin_' + room, ''); unlocked(false); } }
-    }
-  }, ok => {
+  T = await makeTransport(room);
+  T.guestListen(d => { gotState = true; st = d; renderG(); }, d => {
+    if (d.msg === 'pin-ok'){ unlocked(true); toast('Host controls unlocked'); }
+    else if (!d.ok){ toast(d.msg, 5000); if (/PIN/.test(d.msg)){ pin = ''; store.set('pin_' + room, ''); unlocked(false); } }
+  }, b => { book = Array.isArray(b) ? b : Object.values(b || {}); renderBook(); }, ok => {
     $('gDot').classList.toggle('on', ok && gotState);
     $('gConn').textContent = ok ? (gotState ? 'Connected' : 'Looking for TV…') : 'Reconnecting…';
-    if (ok) hello();
   });
-  let helloN = 0;
-  function hello(){ send(room, { t:'hi', f:CID }); helloN++; setTimeout(() => { if (!gotState && helloN < 6) hello(); else if (!gotState) $('gConn').textContent = 'TV not found. Check the code.'; }, 5000); }
+  setTimeout(() => { if (!gotState) $('gConn').textContent = 'TV not found. Check the code.'; }, 30000);
 
   function renderG(){
     $('gDot').classList.add('on'); $('gConn').textContent = 'Connected';
-    const now = st.now;
-    $('gNowWho').textContent = now ? now[4] : '—';
-    $('gNowT').textContent = now ? (st.ph === 'next' ? 'Getting ready: ' : '') + now[3] + (st.ph === 'paused' ? ' (paused)' : '') : 'Nobody yet. Add a song!';
-    const q = st.q || [];
+    const now = st.now, q = st.q || [];
+    $('gTheme').textContent = st.th || ''; $('gTheme').classList.toggle('hide', !st.th);
+    $('gNowWho').textContent = now ? who(now) : '—';
+    $('gNowT').textContent = now ? (st.ph === 'next' ? 'Getting ready: ' : '') + now.t + (st.ph === 'paused' ? ' (paused)' : '') : 'Nobody yet. Add a song!';
     $('gQEmpty').classList.toggle('hide', q.length > 0);
     $('gQueue').innerHTML = q.map((x, i) => {
-      const mine = x[5] === CID;
-      const acts = (mine || pin ? '<button class="small ghost" data-del="' + esc(x[0]) + '">Remove</button>' : '') + (pin && i > 0 ? '<button class="small" data-top="' + esc(x[0]) + '">Play next</button>' : '');
-      return '<li class="' + (mine ? 'mine' : '') + '"><span class="n">' + (i + 1) + '</span><div><div class="s">' + esc(x[4]) + (mine ? ' <span class="sing">you</span>' : '') + '</div><div class="t">' + esc(x[3]) + '</div></div><div class="acts">' + acts + '</div></li>';
+      const mine = x.c === CID;
+      const acts = (mine || pin ? '<button class="small ghost" data-del="' + esc(x.id) + '">Remove</button>' : '') + (pin && i > 0 ? '<button class="small" data-top="' + esc(x.id) + '">Play next</button>' : '');
+      return '<li class="' + (mine ? 'mine' : '') + '"><span class="n">' + (i + 1) + '</span><div><div class="s">' + esc(who(x)) + (mine ? ' <span class="tag">you</span>' : '') + (x.r ? ' <span class="tag gold">roulette</span>' : '') + '</div><div class="t">' + esc(x.t) + '</div></div><div class="acts">' + acts + '</div></li>';
     }).join('') + (st.n > q.length ? '<li><span></span><div class="muted">+' + (st.n - q.length) + ' more</div><span></span></li>' : '');
-    // confirm my pending adds
-    for (const id in waiting){ const pos = q.findIndex(x => x[0] === id); if (pos >= 0){ toast('Added! You are #' + (pos + 1) + ' in line.'); delete waiting[id]; } }
-    // banner
+    for (const id in waiting){ const pos = q.findIndex(x => x.id === id); if (pos >= 0){ toast('Added! You are #' + (pos + 1) + ' in line.'); delete waiting[id]; } }
     let b = '';
-    if (now && now[5] === CID) b = st.ph === 'next' ? "Get the mic, you're on!" : "You're singing now. Go for it!";
-    else if (q[0] && q[0][5] === CID) b = "You're up next! Get ready.";
+    const singingNow = now && now.c === CID && st.ph !== 'next';
+    if (now && now.c === CID) b = st.ph === 'next' ? "Get the mic, you're on!" : "You're singing now. Turn on your voice score in the Live tab!";
+    else if (q[0] && q[0].c === CID) b = "You're up next! Get ready.";
     $('banner').textContent = b; $('banner').classList.toggle('hide', !b);
     if (b && b !== lastBanner && navigator.vibrate) try{ navigator.vibrate([200, 100, 200]); }catch(e){}
     lastBanner = b;
-    $('qNote').textContent = st.k ? '' : 'Search inside the app is off for this party. Paste a YouTube link below instead.';
     $('searchBox').classList.toggle('hide', !st.k);
+    // rating
+    const r = st.rate;
+    if (!r){ $('rateTitle').textContent = 'Rate the performance'; $('rateNote').textContent = 'Nobody is singing right now.'; rateBtns(null); }
+    else if (r.c === CID){ $('rateTitle').textContent = 'Your performance'; $('rateNote').textContent = 'Everyone else is rating you now. No pressure!'; rateBtns(null); }
+    else { $('rateTitle').textContent = 'Rate ' + r.s; $('rateNote').textContent = rated[r.id] ? 'Thanks! You can change your rating.' : 'Tap the stars'; rateBtns(r.id); }
+    // voice
+    if (singingNow && !scorer){ $('voiceStart').classList.remove('hide'); $('voiceMsg').textContent = "You're on! Turn on the voice score and sing."; }
+    else if (!scorer){ $('voiceStart').classList.add('hide'); $('voiceMsg').textContent = "When it's your turn to sing, come here and turn on the voice score. Your phone listens and checks how steadily you hit the notes."; }
+    if (scorer && (!now || now.id !== scoreId)) stopVoice(true);
+    // stats
+    $('gTiles').innerHTML = tilesHtml(st.st);
+    $('gLb').innerHTML = lbHtml(st.lb);
   }
+  function rateBtns(id){
+    const box = $('rateStars');
+    box.innerHTML = [1,2,3,4,5].map(n => '<button data-n="' + n + '" class="' + (id && rated[id] >= n ? 'on' : '') + '"' + (id ? '' : ' disabled') + '>★</button>').join('');
+    box.dataset.id = id || '';
+  }
+  $('rateStars').onclick = e => {
+    const b = e.target.closest('button'); const id = $('rateStars').dataset.id; if (!b || !id) return;
+    const n = +b.dataset.n; rated[id] = n; store.set('rated_' + room, rated); rateBtns(id);
+    $('rateNote').textContent = 'Thanks! You can change your rating.';
+    send({ t:'rate', id, n });
+  };
+
+  // reactions
+  $('reacts').innerHTML = EMOJI.map((e, i) => '<button data-e="' + i + '" aria-label="React ' + e + '">' + e + '</button>').join('');
+  let lastReact = 0;
+  $('reacts').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const gap = T && T.slow ? 4000 : 600;
+    if (Date.now() - lastReact < gap){ if (T && T.slow) toast('Easy! One reaction every few seconds.'); return; }
+    lastReact = Date.now(); send({ t:'react', e:+b.dataset.e, n:name });
+    if (navigator.vibrate) try{ navigator.vibrate(30); }catch(err){}
+  };
+
+  // voice score
+  let scorer = null, scoreId = null;
+  $('voiceStart').onclick = async () => {
+    if (!st || !st.now || st.now.c !== CID) return;
+    scoreId = st.now.id;
+    scorer = voiceScorer((live, sum) => {
+      if (live){ $('vNote').textContent = live.note; $('vNeedle').style.left = (50 + Math.max(-50, Math.min(50, live.cents))) + '%'; }
+      $('vTune').textContent = sum.tune + '%'; $('vSteady').textContent = sum.steady + '%'; $('vRange').textContent = sum.range + ' st';
+    });
+    try{ await scorer.start(); $('voiceIdle').classList.add('hide'); $('voiceLive').classList.remove('hide'); toast('Listening… sing your heart out!'); }
+    catch(e){ scorer = null; toast("Couldn't use the microphone. Allow microphone access and try again.", 5000); }
+  };
+  function stopVoice(auto){
+    if (!scorer) return;
+    const s = scorer.stop(); scorer = null;
+    $('voiceLive').classList.add('hide'); $('voiceIdle').classList.remove('hide'); $('voiceStart').classList.add('hide');
+    if (s.voiced < 30){ toast('Not enough singing heard for a voice score.'); return; }
+    send({ t:'voice', id:scoreId, score:s.score, tune:s.tune, steady:s.steady, range:s.range });
+    $('voiceMsg').textContent = 'Your voice score: ' + s.score + ' (on the note ' + s.tune + '%, steadiness ' + s.steady + '%). Sent to the TV!';
+    toast('Voice score sent: ' + s.score + (auto ? ' (song ended)' : ''), 5000);
+  }
+  $('voiceStop').onclick = () => stopVoice(false);
+
+  // songbook & roulette
+  function renderBook(){
+    const f = $('bookQ').value.trim().toLowerCase();
+    const list = book.filter(b => !f || b.t.toLowerCase().includes(f));
+    $('bookEmpty').classList.toggle('hide', book.length > 0);
+    $('bookList').innerHTML = list.slice(0, 150).map(b => '<li><span class="n">' + b.n + '×</span><div><div class="t" style="color:var(--ink);white-space:normal">' + esc(b.t) + '</div>' + (b.b ? '<div class="t">Best score ' + b.b + '</div>' : '') + '</div><div class="acts"><button class="small hot" data-add="' + esc(b.v) + '">Add</button></div></li>').join('');
+  }
+  $('bookQ').oninput = renderBook;
+  $('bookList').onclick = e => { const b = e.target.closest('[data-add]'); if (!b) return; const x = book.find(y => y.v === b.dataset.add); if (x){ addSong(x.p, x.v, x.t); b.disabled = true; b.textContent = 'Added'; } };
+  let spun = null;
+  $('spin').onclick = () => {
+    const inQ = new Set((st && st.q || []).map(x => x.v));
+    const pool = book.filter(b => !inQ.has(b.v));
+    if (!pool.length){ toast('The songbook needs a few songs first. Sing some!'); return; }
+    $('spin').disabled = true; $('spinAdd').classList.add('hide');
+    let i = 0, steps = 18 + Math.floor(Math.random() * 8);
+    const tick = () => {
+      spun = pool[Math.floor(Math.random() * pool.length)];
+      $('wheel').textContent = spun.t;
+      if (++i < steps) setTimeout(tick, 60 + i * i * 1.2);
+      else { $('spin').disabled = false; $('spinAdd').classList.remove('hide'); if (navigator.vibrate) try{ navigator.vibrate(120); }catch(e){} }
+    };
+    tick();
+  };
+  $('spinAdd').onclick = () => { if (spun){ addSong(spun.p, spun.v, spun.t, true); $('spinAdd').classList.add('hide'); $('wheel').textContent = 'Dare accepted!'; } };
 
   $('gQueue').onclick = e => {
     const d = e.target.closest('[data-del]'), t = e.target.closest('[data-top]');
-    if (d){ send(room, { t:'del', id:d.dataset.del, f:CID, pin }); d.disabled = true; d.textContent = 'Removing…'; }
-    if (t){ send(room, { t:'cmd', c:'top', id:t.dataset.top, f:CID, pin }); t.disabled = true; t.textContent = 'Moving…'; }
+    if (d){ send({ t:'del', id:d.dataset.del, pin }); d.disabled = true; d.textContent = 'Removing…'; }
+    if (t){ send({ t:'cmd', c:'top', id:t.dataset.top, pin }); t.disabled = true; t.textContent = 'Moving…'; }
   };
 
-  async function addSong(p, v, title){
+  async function addSong(p, v, title, roulette){
     if (!name){ askName(); return; }
     if (!st){ toast('Still looking for the TV…'); return; }
     const id = uid(8);
     waiting[id] = 1;
     toast('Sending to the TV…', 15000);
-    const ok = await send(room, { t:'add', f:CID, song:{ id, p, v, t:title, s:name } });
+    const ok = await send({ t:'add', song:{ id, p, v, t:title, s:name, d:$('duet').value.trim().slice(0, 20), r: roulette ? 1 : 0 } });
     if (!ok){ delete waiting[id]; toast("Couldn't reach the TV. Try again."); return; }
     setTimeout(() => { if (waiting[id]){ delete waiting[id]; toast("The TV didn't answer. Is it still on?", 5000); } }, 20000);
   }
@@ -722,16 +1329,17 @@ function guest(room){
 
   // host controls
   function unlocked(on){ $('pinCard').classList.toggle('hide', on); $('ctlCard').classList.toggle('hide', !on); if (st) renderG(); }
-  $('gPinGo').onclick = () => { const v = $('gPin').value.replace(/\D/g, ''); if (!v) return; pin = v; store.set('pin_' + room, v); send(room, { t:'cmd', c:'check', f:CID, pin }); };
+  $('gPinGo').onclick = () => { const v = $('gPin').value.replace(/\D/g, ''); if (!v) return; pin = v; store.set('pin_' + room, v); send({ t:'cmd', c:'check', pin }); };
   $('gLock').onclick = e => { e.preventDefault(); pin = ''; store.set('pin_' + room, ''); unlocked(false); };
-  document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => { send(room, { t:'cmd', c:b.dataset.cmd, f:CID, pin }); toast('Sent: ' + b.textContent); });
+  document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => { send({ t:'cmd', c:b.dataset.cmd, pin }); toast('Sent: ' + b.textContent); });
   if (pin) unlocked(true);
+  rateBtns(null);
 }
 
 /* ================= JOIN ================= */
 function join(){
   $('join').classList.remove('hide');
-  const go = () => { const c = $('joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length === 6) location.href = BASE + '?room=' + c; else toast('The code has 6 letters and numbers'); };
+  const go = () => { const c = $('joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length === 6) location.href = BASE + '?room=' + c + (LOCAL ? '&relay=' + encodeURIComponent(LOCAL) : ''); else toast('The code has 6 letters and numbers'); };
   $('joinGo').onclick = go;
   $('joinCode').onkeydown = e => { if (e.key === 'Enter') go(); };
   $('joinCode').focus();
@@ -740,7 +1348,7 @@ function join(){
 const room = (P.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 if (room) guest(room);
 else if (P.has('join')) join();
-else host();
+else gate();
 }
 </script>
 </body>
