@@ -33,12 +33,12 @@ a{color:var(--mint)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- HOST (TV) ---------- */
-#host{height:100vh;display:grid;grid-template-rows:auto 1fr}
-#host header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:2px solid var(--line)}
+#host{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr}
+#host header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 20px;border-bottom:2px solid var(--line)}
 #host header .logo{font-size:24px}
 #host header .sp{flex:1}
 #host .code{font-family:Bungee;font-size:20px;color:var(--gold);letter-spacing:2px}
-#stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+#stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,28%,360px);min-height:0}
 #stage.wide{grid-template-columns:minmax(0,1fr) 0}
 #stage.wide #side{display:none}
 #playerBox{position:relative;background:#000;min-height:0}
@@ -109,7 +109,7 @@ a{color:var(--mint)}
 #join .logo{font-size:32px}
 #joinCode{text-transform:uppercase;text-align:center;font-family:Bungee;font-size:28px;letter-spacing:4px}
 
-@media (max-width:900px){#stage{grid-template-columns:1fr;grid-template-rows:minmax(240px,56vh) auto}#side{border-left:0;border-top:2px solid var(--line)}#host{height:auto;min-height:100vh}}
+@media (max-width:700px) and (orientation:portrait){#stage{grid-template-columns:1fr;grid-template-rows:minmax(240px,56vh) auto}#side{border-left:0;border-top:2px solid var(--line)}#host{height:auto;min-height:100vh}}
 </style>
 </head>
 <body>
@@ -189,6 +189,10 @@ a{color:var(--mint)}
     <label>Host PIN
       <input id="sPin" inputmode="numeric" maxlength="6">
       <span class="help">Anyone with this PIN can skip, pause and remove songs from their phone (Host tab).</span>
+    </label>
+    <label>Screen size
+      <select id="sZoom"><option value="auto">Auto-fit to this screen (recommended)</option><option value="0.6">60%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.1">110%</option><option value="1.25">125%</option><option value="1.5">150%</option></select>
+      <span class="help">If the side list or QR code doesn't fit on the TV, pick a smaller size. Changes show right away.</span>
     </label>
     <label class="chk"><input type="checkbox" id="sFair"> Fair rotation (everyone gets a turn before anyone sings twice)</label>
     <label>Songs each person can have waiting
@@ -380,7 +384,7 @@ function host(){
   const S = Object.assign({
     room: uid(6), pin: String(1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000)),
     songs: [], sung: {}, now: null,
-    fair: true, max: 3, gap: 10, key: ''
+    fair: true, max: 3, gap: 10, key: '', zoom: 'auto'
   }, saved || {});
   if (S.now){ S.now.top = Date.now(); S.songs.push(S.now); S.now = null; }
   let phase = 'start';          // start | idle | next | playing | paused
@@ -569,16 +573,31 @@ function host(){
   $('hWide').onclick = () => { const w = $('stage').classList.toggle('wide'); $('hWide').textContent = w ? 'Show list' : 'Hide list'; };
   $('hFull').onclick = () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen && d.documentElement.requestFullscreen().catch(() => {}); };
   $('hSet').onclick = () => {
-    $('sPin').value = S.pin; $('sFair').checked = S.fair; $('sMax').value = String(S.max); $('sGap').value = String(S.gap); $('sKey').value = S.key;
+    $('sZoom').value = String(S.zoom || 'auto'); $('sPin').value = S.pin; $('sFair').checked = S.fair; $('sMax').value = String(S.max); $('sGap').value = String(S.gap); $('sKey').value = S.key;
     $('setModal').classList.remove('hide'); $('sPin').focus();
   };
   $('sClose').onclick = () => {
     S.pin = ($('sPin').value.replace(/\D/g, '') || S.pin).slice(0, 6);
+    S.zoom = $('sZoom').value; fit();
     S.fair = $('sFair').checked; S.max = +$('sMax').value; S.gap = +$('sGap').value; S.key = $('sKey').value.trim();
     save(); render(); broadcast(); $('setModal').classList.add('hide');
   };
   $('sClear').onclick = () => { S.songs = []; S.sung = {}; save(); render(); broadcast(); toast('Queue cleared'); };
   $('sNewRoom').onclick = () => { S.room = uid(6); save(); startRoom(); toast('New room code: ' + S.room); };
+
+  // Scale the whole TV screen so it always fits, whatever resolution the TV browser reports
+  function fit(){
+    const h = $('host');
+    if (innerWidth < 700 && innerHeight > innerWidth){ h.style.zoom = ''; h.style.height = ''; return; }
+    let z = S.zoom && S.zoom !== 'auto' ? +S.zoom : Math.min(innerWidth / 1280, innerHeight / 720);
+    z = Math.max(0.5, Math.min(z, S.zoom && S.zoom !== 'auto' ? 1.6 : 1.25));
+    h.style.zoom = z;
+    h.style.height = (innerHeight / z) + 'px';
+  }
+  $('sZoom').onchange = () => { S.zoom = $('sZoom').value; fit(); };
+  addEventListener('resize', fit);
+  document.addEventListener('fullscreenchange', () => setTimeout(fit, 200));
+  fit();
 
   startRoom(); ui(); render();
 }
