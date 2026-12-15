@@ -199,6 +199,26 @@ a{color:var(--mint)}
 .chips button.on{border-color:var(--gold);color:var(--gold)}
 #avCv{touch-action:none;cursor:grab}
 
+/* ---------- singer camera, Host Pick game ---------- */
+#camSide{padding:10px 12px;border-bottom:2px solid var(--line)}
+.camBox{position:relative;border-radius:14px;overflow:hidden;border:3px solid var(--hot);background:#000;aspect-ratio:4/3}
+.camBox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camBox .live{position:absolute;left:8px;top:8px;background:#e8251a;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;z-index:1}
+.camBox .camName{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 6px;background:linear-gradient(transparent,#000c);font-family:Bungee;color:var(--hot);z-index:1}
+#camPop{position:absolute;right:20px;bottom:20px;width:30%;z-index:6}
+#gTimer{position:absolute;right:20px;top:20px;z-index:7;font-family:Bungee;font-size:44px;background:#000b;color:var(--gold);padding:4px 18px;border-radius:16px}
+#gTimer.low{color:var(--hot)}
+.snapGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:min(1100px,100%)}
+.snapGrid figure{margin:0;background:#ffffff10;border-radius:12px;overflow:hidden}
+.snapGrid img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+.snapGrid figcaption{font-size:13px;padding:4px 8px;color:var(--dim)}
+.gRow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px}
+.gChip{display:inline-flex;align-items:center;gap:8px;background:#ffffff12;border-radius:999px;padding:4px 14px 4px 4px;font-size:18px}
+.gChip.out{opacity:.4;text-decoration:line-through}
+.gChip .av{width:34px;height:34px}
+.slot{font-family:Bungee;font-size:clamp(28px,4vw,52px);color:var(--gold);min-height:1.2em;max-width:1000px}
+#cam{max-width:760px;margin:0 auto;padding-bottom:30px}
+
 /* ---------- JOIN ---------- */
 #join{max-width:440px;margin:0 auto;padding:40px 20px;display:grid;gap:16px;text-align:center}
 #join .logo{font-size:32px}
@@ -241,6 +261,8 @@ a{color:var(--mint)}
       <div id="ytWrap"><div id="yt"></div></div>
       <div id="vmWrap"></div>
       <div id="ticker" class="hide"></div>
+      <div id="gTimer" class="hide"></div>
+      <div id="camPop" class="hide"><div class="camBox"><span class="live">LIVE</span><div class="camName"></div></div></div>
       <div id="fx"></div>
       <div id="hype" class="hide"><i></i><b>HYPE</b></div>
       <div id="encore"></div>
@@ -292,15 +314,19 @@ a{color:var(--mint)}
 
       <div class="over hide" id="ovStats"><div class="wrap" id="statsBody"></div></div>
 
+      <div class="over hide" id="ovGame"><div id="gBody" style="display:grid;gap:16px;justify-items:center;width:min(1100px,100%)"></div></div>
+
       <div class="over hide" id="ovAwards">
         <div class="lbl">End of the night</div>
         <div class="big" style="font-size:clamp(30px,4.5vw,60px)">Party awards</div>
         <div class="awards" id="awardsBody"></div>
+        <div class="snapGrid" id="awSnaps"></div>
         <div class="row"><button class="hot" id="awClose">Close</button><button id="awNew">Start a new party</button><button id="awEnd">End the night and lock</button></div>
       </div>
     </div>
 
     <aside id="side">
+      <section id="camSide" class="hide"><div class="camBox"><video id="camVid" autoplay playsinline muted></video><span class="live">LIVE</span><div class="camName"></div></div></section>
       <section id="nowCard">
         <h3>Now singing</h3>
         <div class="who" id="nowWho">—</div>
@@ -367,6 +393,20 @@ a{color:var(--mint)}
     </label>
     <div class="ctl">
       <button id="sAwards" class="gold">End party and show awards</button>
+    </div>
+    <div style="display:grid;gap:8px;border:2px solid var(--line);border-radius:14px;padding:12px">
+      <b>Let the Host Pick (game)</b>
+      <div class="searchRow" style="grid-template-columns:2fr 1fr 1fr"><select id="gGenre" aria-label="Genre"></select><input id="gY1" inputmode="numeric" maxlength="4" placeholder="From year"><input id="gY2" inputmode="numeric" maxlength="4" placeholder="To year"></div>
+      <label class="chk"><input type="checkbox" id="gShort" checked> 90-second rounds</label>
+      <div class="ctl"><button class="gold" id="gOpen">Open sign-ups</button><button class="ghost" id="gEndBtn">End game</button></div>
+      <span class="help">Players join from their phones (Live tab). Each turn the app picks a random song in this genre and years for the next singer; one veto each. 3 rounds, lowest scores are out, the final is 2 singers. Uses your YouTube key.</span>
+    </div>
+    <div style="display:grid;gap:8px;border:2px solid var(--line);border-radius:14px;padding:12px">
+      <b>Singer camera</b>
+      <select id="sCam"><option value="side">Show in the side list (default)</option><option value="pop">Pop-out over the video</option><option value="off">Hide the camera</option></select>
+      <div class="me"><div class="qrbig" id="camQr" style="padding:6px"></div><span class="help">On your spare phone, tablet or laptop, scan this or open <b id="camUrl"></b>, sign in once with the host password, and point it at the singer.</span></div>
+    </div>
+    <div class="ctl">
       <button id="sClear" class="ghost">Clear the queue</button>
       <button id="sNewRoom" class="ghost">+ New room</button>
       <button id="sEnd" class="hot">End the night and lock</button>
@@ -426,6 +466,7 @@ a{color:var(--mint)}
   </div>
 
   <div class="pane hide" id="tab-live">
+    <div class="card hide" id="gmCard"></div>
     <div class="card">
       <h3>Cheer them on</h3>
       <div class="muted" style="font-size:13px">Hype meter: fill it up together for an ENCORE!</div>
@@ -472,7 +513,7 @@ a{color:var(--mint)}
   </div>
 
   <div class="pane hide" id="tab-stats">
-    <div class="card hide" id="recapCard"><h3>Party recap</h3><p class="muted" style="margin:0">That's a wrap! Save the recap image and share it in your group chat.</p><img id="recapImg" alt="Party recap" style="width:100%;border-radius:12px"><button class="hot" id="recapShare">Share or save the image</button></div>
+    <div class="card hide" id="recapCard"><h3>Party recap</h3><p class="muted" style="margin:0">That's a wrap! Save the recap image and share it in your group chat.</p><img id="recapImg" alt="Party recap" style="width:100%;border-radius:12px"><button class="hot" id="recapShare">Share or save the image</button><img id="collageImg" class="hide" alt="Photo collage of top moments" style="width:100%;border-radius:12px"><button class="ghost hide" id="collageShare">Share or save the photo collage</button></div>
     <div class="card" id="meCard"><h3>Your night</h3><div class="me"><span id="meAv"></span><div id="meTxt" class="muted">Sing a song to see your stats here.</div></div><div class="tiles" id="meTiles"></div></div>
     <div class="card hide" id="teamScore"></div>
     <h3>Tonight</h3>
@@ -508,6 +549,18 @@ a{color:var(--mint)}
         <button data-cmd="stats">Show/hide stats on TV</button>
         <button class="gold" data-cmd="awards">End party: show awards</button>
       </div>
+      <div style="display:grid;gap:8px;border-top:2px solid var(--line);padding-top:10px">
+        <b>Let the Host Pick</b>
+        <select id="hgG" aria-label="Genre"></select>
+        <div class="searchRow" style="grid-template-columns:1fr 1fr"><input id="hgY1" inputmode="numeric" maxlength="4" placeholder="From year"><input id="hgY2" inputmode="numeric" maxlength="4" placeholder="To year"></div>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hgSh" checked style="width:22px;height:22px"> 90-second rounds</label>
+        <div class="ctl"><button class="gold" id="hgOpen">Open sign-ups</button><button class="mint" data-cmd="gstart">Start game</button><button data-cmd="gnext">Skip the wait</button><button class="ghost" data-cmd="gend">End game</button></div>
+      </div>
+      <div style="display:grid;gap:8px;border-top:2px solid var(--line);padding-top:10px">
+        <b>Singer camera on the TV</b>
+        <div class="ctl"><button data-cam="side">Side list</button><button data-cam="pop">Pop-out</button><button data-cam="off">Hide</button></div>
+      </div>
+      <div id="tagBox" style="display:grid;gap:8px"></div>
       <p class="muted" style="margin:0;font-size:14px">In the Queue tab you can now move any song to the front or remove it.</p>
       <a href="#" id="gLock">Lock host controls</a>
     </div>
@@ -546,6 +599,20 @@ a{color:var(--mint)}
   </div>
 </div>
 
+<!-- ================= SINGER CAMERA ================= -->
+<div id="cam" class="hide">
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px"><div class="logo" style="font-size:20px">Singer <b>cam</b></div><span class="tag" id="camState">Starting…</span></header>
+  <div style="padding:0 16px;display:grid;gap:12px">
+    <canvas id="camCv" style="width:100%;border-radius:18px;border:3px solid var(--hot);background:#000"></canvas>
+    <label class="card" style="display:flex;align-items:center;justify-content:space-between;font-weight:500">Show me on the TV <input type="checkbox" id="camOn" checked style="width:26px;height:26px"></label>
+    <b>Background</b><div class="chips" id="camBg"></div>
+    <b>Face filter</b><div class="chips" id="camFx"></div>
+    <p class="muted" id="camNote" style="margin:0;font-size:13px"></p>
+    <div class="ctl"><button id="camFlip">Flip camera</button><button class="hot" id="camStop">Stop camera</button></div>
+    <p class="muted" style="margin:0;font-size:13px;text-align:center">Room <b id="camRoom"></b>. Shows live on the TV; nothing is recorded except snapshots of top moments for tonight's recap. Keep this device plugged in.</p>
+  </div>
+</div>
+
 <!-- ================= JOIN ================= -->
 <div id="join" class="hide">
   <div class="logo">Karaoke<b>Queue</b></div>
@@ -566,6 +633,7 @@ const HOST_HASH = '4d970f6e857a447b2182fa188154a0680363c17a3fee11a6f96e6313dd9b5
 // Firebase Realtime Database for messages. Empty = use the free ntfy.sh relay (slower, rate-limited).
 const FIREBASE = { databaseURL: 'https://karaoke-queue-2228e-default-rtdb.firebaseio.com', projectId: 'karaoke-queue-2228e' };
 const EMOJI = ['👏','🔥','😂','❤️','🎉','🤯'];
+const GENRES = ['Any', 'OPM', 'Pop', 'Rock', 'R&B', 'Hip-Hop', 'Country', 'Dance', 'Ballads', 'K-Pop', 'Latin', 'Soul', 'Alternative', 'Musicals & Movies'];
 // Karaoke channels to list first in search results, best first (one per line in Settings)
 const PREF_DEFAULT = 'CoversPH\nSing King\nStingray Karaoke\nKaraFun\nSing2Piano\nMusisi Karaoke\nTheKARAOKEChannel\nZoom Karaoke';
 const CHALLENGES = ['Sing it like an opera singer','Sing it like a robot','Whisper the first chorus','Dance the whole time','Sing it like a cowboy','Point at someone every chorus','Turn it into a sad ballad','Get the whole room clapping along','Sing it like a pirate','Hands behind your back the whole song','Sing it like a news anchor','Do a dramatic movie-trailer intro first','Sing one verse in a funny accent','Pick a backup dancer from the crowd','Sing it like a lullaby','Strike a pose at the end of every line','Sing it with your eyes closed','Sing it like the final of a talent show','Make up one line of your own','Sing it like an angry chef'];
@@ -610,41 +678,43 @@ async function makeTransport(room){
 }
 function fbTransport(room){
   if (!firebase.apps.length) firebase.initializeApp(FIREBASE);
-  const db = firebase.database(), R = db.ref('rooms/' + room), t0 = Date.now();
-  const status = cb => db.ref('.info/connected').on('value', s => cb(!!s.val()));
+  const db = firebase.database(), R = db.ref('rooms/' + room), t0 = Date.now(), subs = [];
+  const on = (ref, ev, fn) => { ref.on(ev, fn); subs.push(() => ref.off(ev, fn)); };
+  const status = cb => on(db.ref('.info/connected'), 'value', s => cb(!!s.val()));
   return {
     slow:false,
     hostListen(onMsg, onStatus){
       status(onStatus);
-      R.child('in').remove().finally(() => R.child('in').on('child_added', s => { const m = s.val(); s.ref.remove(); try{ onMsg(m); }catch(e){ console.error(e); } }));
+      R.child('in').remove().finally(() => on(R.child('in'), 'child_added', s => { const m = s.val(); s.ref.remove(); try{ onMsg(m); }catch(e){ console.error(e); } }));
     },
     publishState(st){ R.child('state').set(clean(st)); },
     publishKey(k, v){ R.child(k).set(clean(v)); },
     cfgGet(k){ return db.ref('cfg/' + k).get().then(s => s.val(), () => null); },
     cfgSet(k, v){ return db.ref('cfg/' + k).set(v).catch(() => {}); },
     cfgAll(){ return db.ref('cfg').get().then(s => s.val() || {}, () => ({})); },
-    close(){ ['in', 'state', 'book', 'av', 'ack/' + CID].forEach(p => R.child(p).off()); },
+    rtcSend(k, v){ R.child('rtc/' + k).set(clean(Object.assign({ ts:Date.now() }, v))); },
+    rtcListen(k, cb){ const t1 = Date.now() - 60000; on(R.child('rtc/' + k), 'value', s => { const v = s.val(); if (v && v.ts > t1) cb(v); }); },
+    close(){ subs.splice(0).forEach(f => f()); },
     ack(to, m){ R.child('ack/' + to).set(clean(Object.assign({ ts:Date.now() }, m))); },
     guestListen(onState, onAck, onKey, onStatus){
       status(onStatus);
-      R.child('state').on('value', s => { const v = s.val(); if (v) onState(v); });
-      R.child('ack/' + CID).on('value', s => { const v = s.val(); if (v && v.ts > t0) onAck(v); });
-      R.child('book').on('value', s => onKey('book', s.val() || []));
-      R.child('av').on('value', s => onKey('av', s.val() || {}));
+      on(R.child('state'), 'value', s => { const v = s.val(); if (v) onState(v); });
+      on(R.child('ack/' + CID), 'value', s => { const v = s.val(); if (v && v.ts > t0) onAck(v); });
+      ['book', 'av', 'snaps'].forEach(k => on(R.child(k), 'value', s => onKey(k, s.val() || (k === 'av' ? {} : []))));
     },
     toHost(m){ return R.child('in').push(clean(Object.assign({ f:CID }, m))).then(() => true, () => false); }
   };
 }
 function ntfyBus(room, relay){
   const url = relay + 'karaokeq-v1-' + room;
-  let es, dead = false;
+  let all = [], dead = false;
   return {
     limit:3800,
-    close(){ dead = true; es && es.close(); },
+    close(){ dead = true; all.forEach(x => x.close()); },
     sub(onMsg, onStatus){
       const open = () => {
         if (dead) return;
-        es = new EventSource(url + '/sse');
+        const es = new EventSource(url + '/sse'); all.push(es);
         es.onopen = () => onStatus(true);
         es.onmessage = e => { try{ const m = JSON.parse(e.data); if (m.event && m.event !== 'message') return; if (typeof m.message === 'string') onMsg(JSON.parse(m.message)); }catch(err){} };
         es.onerror = () => { onStatus(false); if (es.readyState === 2) setTimeout(open, 3000); };
@@ -663,7 +733,7 @@ function ntfyBus(room, relay){
 }
 function localBus(room){
   const ch = new BroadcastChannel('kq-' + room);
-  return { limit:0, close(){ ch.close(); }, sub(onMsg, onStatus){ ch.onmessage = e => onMsg(e.data); setTimeout(() => onStatus(true), 50); }, async pub(o){ ch.postMessage(clean(o)); return true; } };
+  return { limit:0, close(){ ch.close(); }, sub(onMsg, onStatus){ ch.addEventListener('message', e => onMsg(e.data)); setTimeout(() => onStatus(true), 50); }, async pub(o){ ch.postMessage(clean(o)); return true; } };
 }
 function busTransport(room, bus, slow){
   let lastState = null, keys = {}, hiT = null;
@@ -701,6 +771,8 @@ function busTransport(room, bus, slow){
         else if (d.t === 'ack' && d.to === CID) onAck(d);
       }, ok => { onStatus(ok); if (ok && !got) hello(); });
     },
+    rtcSend(k, v){ bus.pub({ t:'rtc', h:1, k, v }); },
+    rtcListen(k, cb){ bus.sub(d => { if (d && d.t === 'rtc' && d.k === k) cb(d.v); }, () => {}); },
     toHost(m){ return bus.pub(Object.assign({ f:CID }, m)); }
   };
 }
@@ -761,6 +833,15 @@ const aesKey = k => crypto.subtle.importKey('raw', unb64(k), 'AES-GCM', false, [
 async function seal(k, text){ const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, await aesKey(k), new TextEncoder().encode(text))); const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12); return b64(all); }
 async function unseal(k, s){ const all = unb64(s); return new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv:all.slice(0, 12) }, await aesKey(k), all.slice(12))); }
 
+function iceDone(pc){   // wait until the connection details are complete (or 2.5 s)
+  return new Promise(res => {
+    if (pc.iceGatheringState === 'complete') return res();
+    const t = setTimeout(res, 2500);
+    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete'){ clearTimeout(t); res(); } });
+  });
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
 /* ================= HOST PASSWORD GATE ================= */
 async function gate(){
   if (store.get('hostok', '') === HOST_HASH && store.get('cfgk', '')) return host();
@@ -778,6 +859,11 @@ async function gate(){
 /* ================= HOST ================= */
 async function host(){
   $('host').classList.remove('hide');
+  let camPc = null, camId = '', camLive = false, camShow = true;
+  const snapDone = {};
+  let catalog = null, cat = store.get('cat', {});
+  const catv = store.get('catv', {});
+  let gVetoT = null, gTimerT = null, gTick = null, gSpinT = null;
   const saved = store.get('host', null);
   const S = Object.assign({
     room: uid(6), pin: String(1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000)),
@@ -785,6 +871,8 @@ async function host(){
     fair: true, max: 3, gap: 10, key: '', zoom: 'auto', theme: '', res: true, sfx: true, av: {}, ch: 3, tb: false, tn: ['Red team', 'Blue team'], pref: PREF_DEFAULT
   }, saved || {});
   if (!S.log) S.log = []; if (!S.av) S.av = {}; if (!S.tn) S.tn = ['Red team', 'Blue team']; if (S.ch == null) S.ch = 3; if (S.pref == null) S.pref = PREF_DEFAULT;
+  if (S.now && S.now.game) S.now = null;
+  if (S.game && (S.game.ph === 'play' || S.game.ph === 'pick')){ S.game.ph = 'pick'; S.game.cur = null; }
   if (S.now){ S.now.top = Date.now(); delete S.now.start; S.songs.push(S.now); S.now = null; }
   let book = store.get('book', {});   // v -> {p,t,plays,best,last}
   let phase = 'start';                 // start | idle | next | playing | paused | results
@@ -793,7 +881,7 @@ async function host(){
   let hype = 0, encored = false, awShown = null; const rx = {};
   const save = () => store.set('host', S);
   /* --- several rooms on one TV --- */
-  const RK = ['room', 'name', 'songs', 'sung', 'now', 'log', 'started', 'av', 'theme'];
+  const RK = ['room', 'name', 'songs', 'sung', 'now', 'log', 'started', 'av', 'theme', 'game', 'snaps', 'gwins'];
   const myRooms = () => store.get('rooms', []);
   function rememberRoom(){ const L = myRooms().filter(x => x.r !== S.room); L.unshift({ r:S.room, n:S.name || '', ts:Date.now() }); store.set('rooms', L.slice(0, 12)); }
   function snapshot(){ const o = {}; RK.forEach(k => o[k] = S[k]); return clean(o); }
@@ -803,6 +891,7 @@ async function host(){
   }
   function requeueCurrent(){
     const c = S.now || pending; if (!c) return;
+    if (c.game){ S.now = null; pending = null; return; }
     const k = c.s.toLowerCase().trim(); if (S.sung[k]) S.sung[k]--;
     delete c.start; c.top = Date.now(); S.songs.push(c); S.now = null; pending = null;
   }
@@ -825,7 +914,7 @@ async function host(){
       const snap = store.get('rm_' + r, null), sung = snap && snap.log ? snap.log.filter(e => !e.skipped).length : 0;
       if (sung){ const h = store.get('history', []); h.push({ date:new Date(snap.started || Date.now()).toLocaleDateString(), songs:sung, room:r }); store.set('history', h.slice(-100)); }
       const t = r === S.room && T ? T : await makeTransport(r);
-      t.publishState({ ph:'ended', q:[], n:0, st:{}, lb:[], ts:Date.now() }); t.publishKey('av', {}); t.cfgSet('rm_' + r, null);
+      t.publishState({ ph:'ended', q:[], n:0, st:{}, lb:[], ts:Date.now() }); t.publishKey('av', {}); t.publishKey('snaps', []); t.cfgSet('rm_' + r, null);
       try{ localStorage.removeItem('kq_rm_' + r); }catch(e){}
     }
     store.set('rooms', []);
@@ -931,6 +1020,7 @@ async function host(){
     if (duets) A.push(['👯', 'Dynamic duo', who(duets), 'Best duet, score ' + perf(duets)]);
     if (S.tb){ const { tp } = stats(); const w = tp[0] === tp[1] ? -1 : (tp[0] > tp[1] ? 0 : 1); A.push(['⚔️', 'Team battle', w < 0 ? "It's a tie!" : S.tn[w] + ' wins!', S.tn[0] + ' ' + tp[0] + ' : ' + tp[1] + ' ' + S.tn[1]]); }
     const enc = L.filter(e => e.enc); if (enc.length) A.push(['🎆', 'Encore club', enc.map(who).slice(0, 3).join(', '), enc.length + ' encore' + (enc.length > 1 ? 's' : '') + ' tonight']);
+    (S.gwins || []).slice(-3).forEach(w => A.push(['🎰', 'Host Pick champion', w.s, w.g]));
     const { st } = stats();
     A.push(['📊', 'The party in numbers', st.songs + ' songs', st.singers + ' singers · ' + st.mins + ' of singing · ' + st.reacts + ' reactions']);
     return A;
@@ -950,6 +1040,7 @@ async function host(){
         ph:phase, now: sh(cur) || null, q: ordered().slice(0, 30).map(sh), n:S.songs.length, k:S.key ? 1 : 0, th:S.theme || '', rn:S.name || '',
         rate: rt ? { id:rt.id, s:who(rt), c:rt.c } : null,
         last: lastDone ? { id:lastDone.id, s:who(lastDone), t:lastDone.t.slice(0, 70), sc:perf(lastDone), cr:crowdAvg(lastDone), vo:lastDone.voice ? lastDone.voice.score : null, re:lastDone.reacts || 0, enc:lastDone.enc ? 1 : 0 } : null,
+        gm: gState(), ut: Object.entries(cat).filter(([k, x]) => !x.g || !x.y).slice(0, 20).map(([k, x]) => ({ k, t:x.t, a:x.a, g:x.g, y:x.y })),
         st, lb, ps, tb: S.tb ? { n:S.tn, p:tp } : null, hy:Math.round(hype), aw:awShown, ts:Date.now()
       });
     }, Math.max(T && T.slow ? 400 : 150, lastB + (T && T.slow ? 1500 : 300) - Date.now()));
@@ -1036,7 +1127,7 @@ async function host(){
       const n = Math.max(1, Math.min(5, d.n | 0));
       const e = (S.now && S.now.id === d.id) ? S.now : S.log.find(x => x.id === d.id);
       if (!e || e.c === d.f) return;
-      e.ratings = e.ratings || {}; e.ratings[d.f] = n; save();
+      e.ratings = e.ratings || {}; e.ratings[d.f] = n; save(); if (n === 5 && e === S.now) snap('5-star moment');
       if (phase === 'results' && lastDone === e) showResults(e, true);
       broadcast(); return;
     }
@@ -1050,6 +1141,10 @@ async function host(){
       if (book[e.v] && e.end) book[e.v].best = Math.max(book[e.v].best || 0, perf(e) || 0);
       broadcast(); return;
     }
+    if (d.t === 'gjoin'){ const G = S.game; if (!G || G.ph !== 'signup' || gp(d.f)) return; G.players.push({ c:String(d.f).slice(0, 16), s:String(d.n || 'Guest').slice(0, 20), out:0, veto:1, sc:[] }); save(); gShow(); broadcast(); return; }
+    if (d.t === 'gleave'){ const G = S.game; if (!G || G.ph !== 'signup') return; G.players = G.players.filter(p => p.c !== d.f); save(); gShow(); broadcast(); return; }
+    if (d.t === 'veto'){ const G = S.game; if (!G || G.ph !== 'pick' || !G.cur || G.cur.c !== d.f) return; const p = gp(d.f); if (!p || p.veto < 1) return; p.veto--; toast(p.s + ' used their veto!', 4000); clearTimeout(gVetoT); gTurn(); return; }
+    if (d.t === 'gsing'){ if (S.game && S.game.cur && S.game.cur.c === d.f) gTimerStart(); return; }
     if (d.t === 'search'){
       doSearch(String(d.q || '').slice(0, 80)).then(res => T && T.ack(d.f, { ok:true, msg:'search', id:d.id, res }), err => T && T.ack(d.f, { ok:true, msg:'search', id:d.id, err:String(err && err.message || err) }));
       return;
@@ -1068,6 +1163,12 @@ async function host(){
       else if (d.c === 'restart') restart();
       else if (d.c === 'stats') toggleStats();
       else if (d.c === 'awards') showAwards();
+      else if (d.c === 'gsetup') gOpen(d);
+      else if (d.c === 'gstart') gStartGame();
+      else if (d.c === 'gend') gStopGame();
+      else if (d.c === 'gnext'){ if (S.game && S.game.ph === 'standings') gNextRound(); else if (S.game && S.game.ph === 'pick' && S.game.cur) gGo(); else if (S.game && S.game.ph === 'order') gTurn(); }
+      else if (d.c === 'cammode'){ S.camMode = ['side', 'pop', 'off'].includes(d.m) ? d.m : 'side'; save(); camUi(); }
+      else if (d.c === 'tag'){ const x = cat[d.k]; if (x){ if (d.sw){ [x.t, x.a] = [x.a, x.t]; } else { if (GENRES.includes(d.g) && d.g !== 'Any') x.g = d.g; if (+d.y > 1900) x.y = +d.y; } store.set('cat', cat); broadcast(); } }
       else if (d.c === 'top'){ const x = S.songs.find(x => x.id === d.id); if (x){ x.top = Date.now(); save(); render(); broadcast(); } }
     }
   }
@@ -1082,6 +1183,8 @@ async function host(){
     $('hName').textContent = S.name ? '· ' + S.name : '';
     T = await makeTransport(S.room);
     T.hostListen(onMsg, setConn);
+    if (camPc){ try{ camPc.close(); }catch(e){} camPc = null; camLive = false; camId = ''; camUi(); }
+    camListen();
     broadcast(); publishBook(); publishAv(); loadSharedKey(); rememberRoom(); registerRoom();
   }
 
@@ -1096,11 +1199,12 @@ async function host(){
     box.appendChild(s); setTimeout(() => s.remove(), 3300);
   }
   function bumpHype(n){
-    hype = Math.min(100, hype + n); drawHype();
+    hype = Math.min(100, hype + n); drawHype(); if (hype >= 80) snap('Crowd going wild');
     if (hype >= 100 && !encored && S.now){ encored = true; S.now.enc = 1; save(); encore(); }
   }
   function drawHype(){ document.querySelector('#hype i').style.height = hype + '%'; }
   function encore(){
+    snap('ENCORE!');
     const box = $('encore'); box.innerHTML = '<div>ENCORE!</div>'; setTimeout(() => box.innerHTML = '', 2700);
     for (let i = 0; i < 24; i++) setTimeout(() => floatEmoji(['🎉','🔥','⭐','👏'][i % 4]), i * 70);
     drumroll(.8); toast(who(S.now) + ' earned an ENCORE! +25 points', 5000); broadcast();
@@ -1150,6 +1254,7 @@ async function host(){
     stopAll(); clearInterval(countT);
     song.start = Date.now(); song.reacts = song.reacts || 0; song.ratings = song.ratings || {};
     hype = 0; encored = !!song.enc; drawHype();
+    { const sid = song.id; setTimeout(() => { if (S.now && S.now.id === sid) snap('Center stage'); }, 30000); }
     S.now = song; pending = null; phase = 'playing'; save();
     if (song.p === 'yt'){
       $('ytWrap').classList.remove('hide');
@@ -1183,7 +1288,7 @@ async function host(){
       if (!e.skipped){
         const b = book[e.v] || (book[e.v] = { p:e.p, t:e.t, plays:0, best:null });
         b.plays++; b.t = e.t; const p = perf(e); if (p != null) b.best = Math.max(b.best || 0, p);
-        store.set('book', book); publishBook();
+        store.set('book', book); publishBook(); learnSong(e);
       }
       lastDone = e;
     }
@@ -1211,6 +1316,11 @@ async function host(){
     clearInterval(countT); clearTimeout(resT);
     stopAll();
     S.now = null;
+    if (S.game){
+      if (S.game.ph === 'play') return gAfterSong();
+      if (S.game.ph === 'pick' && !S.game.cur) return gTurn();
+      return gShow();
+    }
     const list = ordered();
     if (!list.length){ pending = null; phase = 'idle'; save(); ui(); render(); broadcast(); return; }
     const song = list[0];
@@ -1236,6 +1346,7 @@ async function host(){
     setTimeout(() => $('nxGo').focus(), 50);
   }
   function skip(){
+    if (phase === 'game'){ if (S.game && S.game.ph === 'pick'){ clearTimeout(gVetoT); gTurn(); } return; }
     if (phase === 'next' && pending){ clearInterval(countT); pending = null; next(); }
     else if (phase === 'playing' || phase === 'paused') finish('skip');
     else if (phase === 'results') next();
@@ -1272,6 +1383,8 @@ async function host(){
   }
   function showAwards(){
     const A = awards();
+    $('awSnaps').innerHTML = (S.snaps || []).slice(-12).map(x => '<figure><img alt="" src="' + x.img + '"><figcaption>' + esc(x.s) + ' · ' + esc(x.why) + '</figcaption></figure>').join('');
+    if (T) T.publishKey('snaps', (S.snaps || []).slice(-24).map(x => ({ s:x.s, why:x.why, img:x.img })));
     $('awardsBody').innerHTML = A.map((a, i) => '<div class="award" style="animation-delay:' + (i * .35) + 's"><div class="ic">' + a[0] + '</div><h3>' + esc(a[1]) + '</h3><div class="w">' + esc(a[2]) + '</div><div class="why">' + esc(a[3]) + '</div></div>').join('');
     awShown = A.map(a => ({ i:a[0], h:a[1], w:a[2], y:a[3] })); broadcast();
     $('ovAwards').classList.remove('hide'); drumroll(1.5);
@@ -1282,13 +1395,15 @@ async function host(){
     if (st.songs){ const h = store.get('history', []); h.push({ date:new Date().toLocaleDateString(), songs:st.songs, singers:st.singers, top:(stats().lb[0] || {}).s || '' }); store.set('history', h.slice(-100)); }
     if (T){ T.publishKey('av', {}); T.cfgSet('rm_' + S.room, null); }   // remove faces and the old room from the room list
     store.set('rooms', myRooms().filter(x => x.r !== S.room)); try{ localStorage.removeItem('kq_rm_' + S.room); }catch(e){}
-    S.log = []; S.sung = {}; S.songs = []; S.started = Date.now(); S.room = uid(6); lastDone = null; awShown = null; S.av = {};
+    if (T) T.publishKey('snaps', []);
+    S.log = []; S.sung = {}; S.songs = []; S.started = Date.now(); S.room = uid(6); lastDone = null; awShown = null; S.av = {}; S.snaps = []; S.gwins = []; S.game = null;
     save(); $('ovAwards').classList.add('hide'); phase = 'idle'; ui(); render(); startRoom();
     toast('New party! New room code: ' + S.room, 6000);
   }
 
   /* --- UI --- */
   function ui(){
+    $('ovGame').classList.toggle('hide', phase !== 'game');
     $('ovStart').classList.toggle('hide', phase !== 'start');
     $('ovIdle').classList.toggle('hide', phase !== 'idle');
     if (phase === 'idle') $('idleLb').innerHTML = lbStrip(stats().lb, S.av);
@@ -1311,12 +1426,14 @@ async function host(){
       ? list.map((x, i) => '<li><span class="n">' + (i + 1) + '</span><div><div class="s">' + avHtml(S.av[x.c], x.s, 'av') + ' ' + esc(who(x)) + (S.tb ? ' <span class="tag ' + (x.tm === 1 ? 't1' : 't0') + '">' + esc(S.tn[x.tm === 1 ? 1 : 0]) + '</span>' : '') + (x.r ? ' <span class="tag gold">roulette</span>' : '') + '</div><div class="t">' + esc(x.t) + '</div></div></li>').join('')
       : '<li><span></span><div class="muted">Queue is empty. Scan the code below!</div></li>';
     const tk = $('ticker');
-    if (list.length && (phase === 'playing' || phase === 'paused')){ tk.classList.remove('hide'); tk.innerHTML = 'Up next: <b>' + esc(who(list[0])) + '</b> · ' + esc(list[0].t); }
+    camUi();
+    if (list.length && !S.game && (phase === 'playing' || phase === 'paused')){ tk.classList.remove('hide'); tk.innerHTML = 'Up next: <b>' + esc(who(list[0])) + '</b> · ' + esc(list[0].t); }
     else tk.classList.add('hide');
   }
   setInterval(() => { if (S.now) $('nowMeta').textContent = (S.now.reacts ? S.now.reacts + ' reactions' : '') + (S.now.r ? '  · roulette dare!' : ''); }, 2000);
 
   $('startBtn').onclick = () => { audio(); phase = 'idle'; ui(); next(); };
+  loadCatalog();
   $('nxGo').onclick = () => { clearInterval(countT); if (pending) play(pending); };
   $('nxSkip').onclick = () => { clearInterval(countT); pending = null; next(); };
   $('hSkip').onclick = skip;
@@ -1331,6 +1448,7 @@ async function host(){
     $('sRooms').innerHTML = myRooms().map(x => '<button class="small ' + (x.r === S.room ? 'mint' : 'ghost') + '" data-room="' + esc(x.r) + '">' + esc(x.r) + (x.n ? ' · ' + esc(x.n) : '') + (x.r === S.room ? ' (on screen)' : '') + '</button>').join('');
     $('sTheme').value = S.theme || ''; $('sZoom').value = String(S.zoom || 'auto'); $('sPin').value = S.pin; $('sFair').checked = S.fair; $('sRes').checked = S.res !== false; $('sSfx').checked = S.sfx !== false;
     $('sMax').value = String(S.max); $('sGap').value = String(S.gap); $('sKey').value = S.key;
+    $('sCam').value = S.camMode || 'side'; qr($('camQr'), BASE + '?cam=' + S.room, 110); $('camUrl').textContent = (BASE + '?cam=' + S.room).replace(/^https?:\/\//, '');
     $('sPref').value = S.pref || ''; $('sCh').value = String(S.ch); $('sTb').checked = !!S.tb; $('sT0').value = S.tn[0]; $('sT1').value = S.tn[1];
     $('setModal').classList.remove('hide'); $('sTheme').focus();
   };
@@ -1342,6 +1460,7 @@ async function host(){
     S.max = +$('sMax').value; S.gap = +$('sGap').value; S.key = $('sKey').value.trim();
     const oldKey = S.key; S.key = $('sKey').value.trim(); if (S.key !== oldKey){ sCache.clear(); shareKey(); }
     S.pref = $('sPref').value.trim(); sCache.clear();
+    S.camMode = $('sCam').value;
     S.ch = +$('sCh').value; S.tb = $('sTb').checked; S.tn = [$('sT0').value.trim() || 'Red team', $('sT1').value.trim() || 'Blue team'];
     save(); ui(); render(); broadcast(); $('setModal').classList.add('hide');
   };
@@ -1363,9 +1482,214 @@ async function host(){
     h.style.height = (innerHeight / z) + 'px';
   }
   $('sZoom').onchange = () => { S.zoom = $('sZoom').value; fit(); };
+  $('sCam').onchange = () => { S.camMode = $('sCam').value; camUi(); };
+  $('gGenre').innerHTML = GENRES.map(g => '<option>' + esc(g) + '</option>').join('');
+  $('gOpen').onclick = () => { $('setModal').classList.add('hide'); gOpen({ g:$('gGenre').value, y1:$('gY1').value, y2:$('gY2').value, sh:$('gShort').checked }); };
+  $('gEndBtn').onclick = () => { $('setModal').classList.add('hide'); gStopGame(); };
   addEventListener('resize', fit);
   document.addEventListener('fullscreenchange', () => setTimeout(fit, 200));
   fit();
+
+  /* ================= singer camera (WebRTC from a spare device) ================= */
+  function camUi(){
+    const mode = S.camMode || 'side', on = camLive && camShow && mode !== 'off';
+    $('camSide').classList.toggle('hide', !(on && mode === 'side'));
+    $('camPop').classList.toggle('hide', !(on && mode === 'pop'));
+    const v = $('camVid'), holder = (mode === 'pop' ? $('camPop') : $('camSide')).querySelector('.camBox');
+    if (v.parentNode !== holder){ holder.prepend(v); v.play().catch(() => {}); }
+    const cur = S.now || pending;
+    document.querySelectorAll('.camName').forEach(n => { n.textContent = cur ? who(cur) : 'Stage cam'; });
+  }
+  function camListen(){
+    T.rtcListen('offer', async o => {
+      if (!o || !o.sdp || o.id === camId) return;
+      if (o.sig !== await sha('cam|' + S.pin + '|' + o.id)) return;   // only the host's own camera devices
+      camId = o.id; if (camPc) try{ camPc.close(); }catch(e){}
+      const pc = camPc = new RTCPeerConnection({ iceServers:[{ urls:'stun:stun.l.google.com:19302' }] });
+      pc.ontrack = ev => { $('camVid').srcObject = ev.streams[0]; camLive = true; camShow = o.on !== false; camUi(); $('camVid').play().catch(() => {}); };
+      pc.onconnectionstatechange = () => { if (camPc === pc && ['failed', 'closed', 'disconnected'].includes(pc.connectionState)){ camLive = false; camUi(); } };
+      try{
+        await pc.setRemoteDescription({ type:'offer', sdp:o.sdp });
+        await pc.setLocalDescription(await pc.createAnswer());
+        await iceDone(pc);
+        T.rtcSend('answer', { id:o.id, sdp:pc.localDescription.sdp });
+      }catch(e){ console.warn('camera connection failed', e); }
+    });
+    T.rtcListen('cam', c => { if (c && c.id === camId){ camShow = !!c.on; camUi(); } });
+    T.rtcSend('want', { n:uid(4) });
+  }
+  function snap(why){   // grab a photo of a top moment for the end-of-night collage
+    const v = $('camVid'); if (!camLive || !camShow || !S.now || !v.videoWidth) return;
+    const id = S.now.id; if (snapDone[id + why] || Object.keys(snapDone).filter(k => k.startsWith(id)).length >= 3) return;
+    snapDone[id + why] = 1;
+    const c = document.createElement('canvas'); c.width = 320; c.height = 240; const g = c.getContext('2d');
+    const k = Math.max(320 / v.videoWidth, 240 / v.videoHeight); g.drawImage(v, (320 - v.videoWidth * k) / 2, (240 - v.videoHeight * k) / 2, v.videoWidth * k, v.videoHeight * k);
+    S.snaps = (S.snaps || []).concat({ s:who(S.now), t:S.now.t.slice(0, 50), why, img:c.toDataURL('image/jpeg', .7), ts:Date.now() }).slice(-40); save();
+  }
+
+  /* ================= song list (built-in + songs guests sang) ================= */
+  const skey = (t, a) => norm(t) + '|' + norm(a);
+  async function loadCatalog(){
+    if (catalog) return catalog;
+    try{ await loadScript('songs.js'); }catch(e){}
+    catalog = []; const src = window.KQ_SONGS || {};
+    for (const g in src) src[g].split(';').forEach(x => { const [t, a, y] = x.split('|'); if (t && a) catalog.push({ t, a, y:+y || 0, g }); });
+    return catalog;
+  }
+  async function learnSong(e){   // add songs guests sing to the song list, guessing artist and genre from the title
+    if (e.game) return;
+    const L = await loadCatalog(), artists = {};
+    L.forEach(x => (artists[norm(x.a)] = artists[norm(x.a)] || []).push(x));
+    let t = e.t.replace(/[\(\[][^\)\]]*[\)\]]/g, ' ').replace(/karaoke|lyrics?|instrumental|version|official|video|piano|minus one|\bhd\b|\b4k\b/gi, ' ').replace(/\s+/g, ' ').trim(), a = '';
+    const parts = t.split(/\s[-–|]\s/);
+    if (parts.length >= 2){
+      if (artists[norm(parts[1])] && !artists[norm(parts[0])]){ a = parts[1]; t = parts[0]; }
+      else { a = parts[0]; t = parts.slice(1).join(' '); }
+    }
+    t = t.trim(); a = a.trim(); if (!t) return;
+    const known = L.find(x => norm(x.t) === norm(t) && (!a || norm(x.a) === norm(a)));
+    if (known){ const k = skey(known.t, known.a); if (!catv[k]){ catv[k] = e.v; store.set('catv', catv); } return; }
+    const k = skey(t, a); if (cat[k]) return;
+    const same = artists[norm(a)] || [];
+    cat[k] = { t, a, y:0, g:same.length ? same[0].g : '', v:e.v }; store.set('cat', cat); broadcast();
+  }
+
+  /* ================= Let the Host Pick (game) ================= */
+  const gp = c => S.game && S.game.players.find(p => p.c === c);
+  const gActive = () => S.game.players.filter(p => !p.out);
+  function gState(){
+    const G = S.game; if (!G) return null;
+    return { ph:G.ph, g:G.g, y1:G.y1, y2:G.y2, sh:G.sh ? 1 : 0, round:G.round, rounds:(G.plan || []).length,
+      pl:G.players.map(p => ({ c:p.c, s:p.s, out:p.out || 0, v:p.veto, sc:p.sc[G.round - 1] ?? null })),
+      cur:G.cur ? { c:G.cur.c, t:G.cur.t, a:G.cur.a, y:G.cur.y } : null, vt:G.vt || 0, tl:G.tl || 0, ord:G.order || [], turn:G.turn || 0, win:G.win || '', rank:G.rank || [] };
+  }
+  function gPlan(n){ if (n <= 2) return [n]; if (n === 3) return [3, 2]; const r2 = Math.min(n - 1, Math.max(3, Math.ceil(n / 2))); return [n, r2, 2]; }
+  function gOpen(o){
+    clearInterval(countT); clearTimeout(resT); stopAll(); requeueCurrent();
+    S.game = { ph:'signup', g:GENRES.includes(o.g) ? o.g : 'Any', y1:+o.y1 || 0, y2:+o.y2 || 0, sh:o.sh !== false && o.sh !== 'false', players:[], used:[], round:0, turn:0, order:[] };
+    if (S.game.y1 && S.game.y2 && S.game.y1 > S.game.y2) [S.game.y1, S.game.y2] = [S.game.y2, S.game.y1];
+    save(); loadCatalog(); gShow(); broadcast();
+  }
+  function gStartGame(){
+    const G = S.game; if (!G || G.ph !== 'signup') return;
+    if (G.players.length < 2){ toast('Need at least 2 players to start'); return; }
+    G.plan = gPlan(G.players.length); G.round = 0; gNextRound();
+  }
+  function gNextRound(){
+    const G = S.game; if (!G) return;
+    G.round++; G.order = shuffle(gActive().map(p => p.c)); G.turn = 0; G.ph = 'order'; save(); gShow(); broadcast(); drumroll(1.2);
+    setTimeout(() => { if (S.game === G && G.ph === 'order') gTurn(); }, 8000);
+  }
+  async function gPool(){
+    const G = S.game, L = await loadCatalog();
+    return L.concat(Object.values(cat).filter(x => x.g)).filter(x => (G.g === 'Any' || x.g === G.g) && (!G.y1 || (x.y && x.y >= G.y1)) && (!G.y2 || (x.y && x.y <= G.y2)) && !G.used.includes(skey(x.t, x.a)));
+  }
+  async function gResolve(x){
+    const k = skey(x.t, x.a); if (x.v) return x.v; if (catv[k]) return catv[k];
+    if (!S.key) return null;
+    try{ const res = await doSearch(x.t + ' ' + x.a); const v = res[0] && res[0].v; if (v){ catv[k] = v; store.set('catv', catv); } return v || null; }catch(e){ return null; }
+  }
+  async function gPick(){
+    const G = S.game, pool = await gPool();
+    for (let tries = 0; tries < 6 && pool.length; tries++){
+      const x = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+      G.used.push(skey(x.t, x.a));
+      const v = await gResolve(x);
+      if (v) return { t:x.t, a:x.a, y:x.y, v };
+    }
+    return null;
+  }
+  async function gTurn(){
+    const G = S.game; if (!G) return;
+    if (G.turn >= G.order.length) return gEndRound();
+    clearTimeout(gVetoT); G.ph = 'pick'; G.cur = null; G.tl = 0; gShow(); broadcast();
+    const [pick] = await Promise.all([gPick(), sleep(2800)]);   // let the slot machine spin a little
+    if (S.game !== G || G.ph !== 'pick') return;
+    if (!pick){ toast(S.key ? 'No more songs match that genre and years. Ending the game.' : 'Let the Host Pick needs your YouTube key (Settings).', 8000); return gStopGame(); }
+    G.cur = Object.assign({ c:G.order[G.turn] }, pick); G.vt = Date.now() + 15000; save();
+    gShow(); broadcast();
+    gVetoT = setTimeout(gGo, 15000);
+  }
+  function gGo(){
+    const G = S.game; if (!G || G.ph !== 'pick' || !G.cur) return;
+    clearTimeout(gVetoT);
+    const p = gp(G.cur.c);
+    const song = { id:'G' + uid(7), v:G.cur.v, p:'yt', t:G.cur.t + ' – ' + G.cur.a, s:p.s, d:'', c:p.c, a:Date.now(), top:0, game:1, r:0, tm:0 };
+    G.cur.id = song.id; G.ph = 'play'; G.tl = 0; save();
+    play(song);
+    if (G.sh){ clearTimeout(gTimerT); gTimerT = setTimeout(gTimerStart, 25000); }   // starts by itself if nobody taps "I'm singing"
+  }
+  function gTimerStart(){
+    const G = S.game; if (!G || G.ph !== 'play' || !G.sh || G.tl) return;
+    clearTimeout(gTimerT); G.tl = Date.now() + 90000; save(); broadcast();
+    clearInterval(gTick);
+    gTick = setInterval(() => {
+      const left = Math.max(0, Math.ceil((G.tl - Date.now()) / 1000));
+      $('gTimer').textContent = left + 's'; $('gTimer').classList.remove('hide'); $('gTimer').classList.toggle('low', left <= 10);
+      if (left <= 0){ clearInterval(gTick); $('gTimer').classList.add('hide'); gFadeOut(); }
+    }, 250);
+  }
+  function gFadeOut(){
+    let vol = 100;
+    const f = setInterval(() => {
+      vol -= 10; try{ ytP.setVolume(Math.max(0, vol)); }catch(e){}
+      if (vol <= 0){ clearInterval(f); try{ ytP.setVolume(100); }catch(e){} if (S.now && S.now.game) finish('ended'); }
+    }, 200);
+  }
+  function gAfterSong(){
+    const G = S.game; clearInterval(gTick); clearTimeout(gTimerT); $('gTimer').classList.add('hide');
+    const e = S.log.find(x => G.cur && x.id === G.cur.id);
+    if (!e){ G.ph = 'pick'; return gTurn(); }   // the video couldn't play: pick another song for the same singer
+    const p = gp(G.cur.c);
+    if (p){ p.sc[G.round - 1] = e.skipped ? 0 : (perf(e) ?? 50); p.re = (p.re || 0) + (e.reacts || 0); if (e.voice) p.vo = e.voice.score; }
+    G.turn++; G.ph = 'pick'; G.cur = null; save(); gTurn();
+  }
+  function gEndRound(){
+    const G = S.game, r = G.round - 1;
+    const ranked = gActive().sort((a, b) => ((b.sc[r] ?? -1) - (a.sc[r] ?? -1)) || ((b.vo || 0) - (a.vo || 0)) || ((b.re || 0) - (a.re || 0)) || (Math.random() - .5));
+    const last = G.round >= G.plan.length, keep = last ? 1 : G.plan[G.round];
+    ranked.forEach((p, i) => { if (i >= keep) p.out = G.round; });
+    G.rank = ranked.map(p => p.c);
+    G.ph = last ? 'done' : 'standings';
+    if (last){ G.win = ranked[0].c; S.gwins = (S.gwins || []).concat({ s:ranked[0].s, g:G.g + (G.y1 || G.y2 ? ' · ' + (G.y1 || '…') + '–' + (G.y2 || '…') : '') }); drumroll(1.5); }
+    save(); gShow(); broadcast();
+    if (!last) setTimeout(() => { if (S.game === G && G.ph === 'standings') gNextRound(); }, 15000);
+  }
+  function gStopGame(){
+    clearTimeout(gVetoT); clearTimeout(gTimerT); clearInterval(gTick); clearInterval(gSpinT); $('gTimer').classList.add('hide');
+    if (S.now && S.now.game){ stopAll(); S.now = null; }
+    S.game = null; phase = 'idle'; save(); ui(); render(); broadcast(); next();
+  }
+  function gShow(){
+    const G = S.game; clearInterval(gSpinT);
+    if (!G) return;
+    if (G.ph === 'play'){ ui(); return; }
+    phase = 'game'; ui();
+    const chip = (p, extra) => '<span class="gChip' + (p.out ? ' out' : '') + '">' + avHtml(S.av[p.c], p.s, 'av') + esc(p.s) + (extra || '') + '</span>';
+    let h = '<div class="lbl">Let the Host Pick</div><div class="muted" style="font-size:18px">' + esc(G.g) + (G.y1 || G.y2 ? ' · ' + (G.y1 || '…') + '–' + (G.y2 || '…') : '') + (G.sh ? ' · 90-second rounds' : '') + '</div>';
+    if (G.ph === 'signup'){
+      h += '<div class="big" style="font-size:clamp(30px,5vw,64px)">Who\'s playing?</div><div class="qrbig" id="gQr"></div><div class="song">On your phone: Live tab, then <b>Join the game</b></div><div class="gRow">' + (G.players.map(p => chip(p)).join('') || '<span class="muted">No players yet</span>') + '</div><div class="row"><button class="hot" id="gStartBtn">Start game (' + G.players.length + ' players)</button><button id="gCancelBtn">Cancel</button></div>';
+    } else if (G.ph === 'order'){
+      const keep = G.round < G.plan.length ? G.plan[G.round] : 1;
+      h += '<div class="big" style="font-size:clamp(30px,5vw,64px)">' + (G.round === G.plan.length ? 'The final!' : 'Round ' + G.round + ' of ' + G.plan.length) + '</div><div class="song">Singing order</div><div class="gRow">' + G.order.map((c, i) => chip(gp(c), ' <b style="color:var(--gold)">' + (i + 1) + '</b>')).join('') + '</div><div class="muted" style="font-size:18px">' + (keep === 1 ? 'Highest score takes the crown!' : 'Top ' + keep + ' go through to the next round.') + '</div>';
+    } else if (G.ph === 'pick'){
+      const p = gp(G.order[G.turn]);
+      h += '<div class="muted" style="font-size:18px">' + (G.round === G.plan.length ? 'Final' : 'Round ' + G.round) + ' · Singer ' + (G.turn + 1) + ' of ' + G.order.length + '</div>' + avHtml(S.av[p.c], p.s, 'av big') + '<div class="big">' + esc(p.s) + '</div>';
+      h += G.cur ? '<div class="slot">' + esc(G.cur.t) + '</div><div class="song">' + esc(G.cur.a) + (G.cur.y ? ' · ' + G.cur.y : '') + '</div><div class="count" id="gVeto"></div><div class="muted">' + (p.veto > 0 ? esc(p.s) + ' can veto this song once, from their phone.' : 'No vetoes left!') + '</div><div class="row"><button class="hot" id="gGoBtn">Start now</button></div>' : '<div class="slot" id="gSlot">…</div><div class="muted">The host is picking a song…</div>';
+    } else if (G.ph === 'standings'){
+      const r = G.round - 1;
+      h += '<div class="big" style="font-size:clamp(30px,5vw,64px)">Round ' + G.round + ' results</div><ul class="lb" style="width:min(640px,100%);text-align:left">' + G.rank.map((c, i) => { const p = gp(c); return '<li><span class="n">' + (i + 1) + '</span><span>' + avHtml(S.av[c], p.s, 'av') + ' <b>' + esc(p.s) + '</b> ' + (p.out ? '<span class="tag">out</span>' : '<span class="tag mint">through</span>') + '</span><span class="sc">' + (p.sc[r] ?? 0) + '</span></li>'; }).join('') + '</ul><div class="row"><button class="hot" id="gNextBtn">Next round now</button></div>';
+    } else if (G.ph === 'done'){
+      const w = gp(G.win), r = G.round - 1;
+      h += '<div class="lbl">Host Pick champion</div>' + avHtml(S.av[w.c], w.s, 'av big') + '<div class="big">' + esc(w.s) + '</div><div class="gRow">' + G.rank.map(c => chip(gp(c), ' <b style="color:var(--mint)">' + (gp(c).sc[r] ?? 0) + '</b>')).join('') + '</div><div class="row"><button class="hot" id="gDoneBtn">Back to the party</button></div>';
+    }
+    $('gBody').innerHTML = h;
+    if (G.ph === 'signup'){ qr($('gQr'), guestUrl(), 170); $('gStartBtn').onclick = gStartGame; $('gCancelBtn').onclick = gStopGame; }
+    if (G.ph === 'pick' && !G.cur) gSpinT = setInterval(() => { const L = catalog || []; const x = L[Math.floor(Math.random() * L.length)]; if (x && $('gSlot')) $('gSlot').textContent = x.t; }, 90);
+    if (G.ph === 'pick' && G.cur){ $('gGoBtn').onclick = gGo; gSpinT = setInterval(() => { if ($('gVeto')) $('gVeto').textContent = Math.max(0, Math.ceil((G.vt - Date.now()) / 1000)); }, 250); }
+    if (G.ph === 'standings') $('gNextBtn').onclick = gNextRound;
+    if (G.ph === 'done') $('gDoneBtn').onclick = gStopGame;
+  }
 
   if (LOCAL) window.__kq = { finish, S };   // test hook, only on a local test server
   ui(); render();
@@ -1434,6 +1758,7 @@ async function guest(room){
   let name = store.get('name', '');
   let pin = store.get('pin_' + room, '');
   let st = null, lastBanner = '', waiting = {}, book = [], T = null, rated = store.get('rated_' + room, {});
+  let snaps = [], collageUrl = '', collageBlob = null, lastSnaps = '';
   let avs = {}, myTeam = store.get('team_' + room, -1), myAv = store.get('avatar', ''), given = store.get('given_' + room, 0), lastAw = '', recapUrl = '', recapBlob = null;
   const askName = () => { $('nameIn').value = name; $('nameModal').classList.remove('hide'); setTimeout(() => $('nameIn').focus(), 50); };
   $('nameGo').onclick = () => { const v = $('nameIn').value.trim().slice(0, 20); if (!v) return; name = v; store.set('name', v); $('gName').textContent = v; $('nameModal').classList.add('hide'); };
@@ -1565,7 +1890,7 @@ async function guest(room){
     if (d.msg === 'search') return showSearch(d);
     if (d.msg === 'pin-ok'){ unlocked(true); toast('Host controls unlocked'); }
     else if (!d.ok){ toast(d.msg, 5000); if (/PIN/.test(d.msg)){ pin = ''; store.set('pin_' + room, ''); unlocked(false); } }
-  }, (k, v) => { if (k === 'book'){ book = Array.isArray(v) ? v : Object.values(v || {}); renderBook(); } else if (k === 'av'){ avs = v || {}; if (st) renderG(); } }, ok => {
+  }, (k, v) => { if (k === 'book'){ book = Array.isArray(v) ? v : Object.values(v || {}); renderBook(); } else if (k === 'av'){ avs = v || {}; if (st) renderG(); } else if (k === 'snaps'){ snaps = Array.isArray(v) ? v : Object.values(v || {}); if (st) renderG(); } }, ok => {
     $('gDot').classList.toggle('on', ok && gotState);
     $('gConn').textContent = ok ? (gotState ? 'Connected' : 'Looking for TV…') : 'Reconnecting…';
   });
@@ -1590,6 +1915,9 @@ async function guest(room){
     const singingNow = now && now.c === CID && st.ph !== 'next';
     if (now && now.c === CID) b = st.ph === 'next' ? "Get the mic, you're on!" : "You're singing now. Turn on your voice score in the Live tab!";
     else if (q[0] && q[0].c === CID) b = "You're up next! Get ready.";
+    if (st.gm && st.gm.ph === 'signup' && !(st.gm.pl || []).some(p => p.c === CID)) b = 'Game time! Open the Live tab and tap Join the game.';
+    if (st.gm && st.gm.cur && st.gm.cur.c === CID && st.gm.ph === 'pick') b = 'The host picked your song: ' + st.gm.cur.t + '!';
+    if (st.gm && st.gm.cur && st.gm.cur.c === CID && st.gm.ph === 'play') b = "You're singing! Go go go!";
     $('banner').textContent = b; $('banner').classList.toggle('hide', !b);
     if (b && b !== lastBanner && navigator.vibrate) try{ navigator.vibrate([200, 100, 200]); }catch(e){}
     lastBanner = b;
@@ -1634,6 +1962,9 @@ async function guest(room){
     // recap image after the awards
     $('recapCard').classList.toggle('hide', !st.aw);
     if (st.aw && JSON.stringify(st.aw) !== lastAw){ lastAw = JSON.stringify(st.aw); makeRecap(); }
+    const sk = snaps.length + '|' + (snaps[0] && snaps[0].img.length);
+    if (st.aw && snaps.length && sk !== lastSnaps){ lastSnaps = sk; makeCollage(); }
+    renderGame(); renderTags();
   }
   function fitText(g, s, max){ s = String(s); if (g.measureText(s).width <= max) return s; while (s.length > 1 && g.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; }
   async function makeRecap(){
@@ -1662,6 +1993,69 @@ async function guest(room){
     recapUrl = c.toDataURL('image/png'); $('recapImg').src = recapUrl;
     c.toBlob(b => recapBlob = b, 'image/png');
   }
+  function renderGame(){
+    const gm = st.gm, card = $('gmCard');
+    card.classList.toggle('hide', !gm); if (!gm) return;
+    const pl = gm.pl || [], me = pl.find(p => p.c === CID), cur = gm.cur;
+    let h = '<h3>Let the Host Pick</h3><p class="muted" style="margin:0;font-size:14px">' + esc(gm.g) + (gm.y1 || gm.y2 ? ' · ' + (gm.y1 || '…') + '–' + (gm.y2 || '…') : '') + (gm.sh ? ' · 90-second rounds' : '') + '</p>';
+    if (gm.ph === 'signup'){
+      h += me ? '<p style="margin:0"><b>You\'re in!</b> ' + pl.length + ' players so far. Wait for the host to start.</p><button class="ghost" data-g="gleave">Leave the game</button>' : '<button class="gold" data-g="gjoin" style="min-height:56px;font-size:18px">Join the game</button><p class="muted" style="margin:0">' + pl.length + ' players so far.</p>';
+    } else {
+      if (gm.ph === 'pick' && cur && cur.c === CID) h += '<div class="wheel" style="flex-direction:column">' + esc(cur.t) + '<small class="muted" style="font-family:Rubik">' + esc(cur.a) + (cur.y ? ' · ' + cur.y : '') + '</small></div>' + (me && me.v > 0 ? '<button class="hot" data-g="veto">Veto this song (1 left)</button>' : '<p class="muted" style="margin:0">No vetoes left. You got this!</p>');
+      if (gm.ph === 'play' && cur && cur.c === CID && gm.sh) h += gm.tl ? '<div class="wheel" id="gmLeft">90s</div>' : '<button class="mint" data-g="gsing" style="min-height:64px;font-size:18px">I\'m singing! Start my 90 seconds</button><p class="muted" style="margin:0;font-size:13px">It starts by itself 25 seconds into the song.</p>';
+      if (gm.ph === 'done'){ const w = pl.find(p => p.c === gm.win); h += '<div class="wheel">Champion: ' + esc(w ? w.s : '') + '</div>'; }
+      const order = (gm.ph === 'standings' || gm.ph === 'done') && gm.rank.length ? gm.rank : (gm.ord || []);
+      h += '<p style="margin:0"><b>' + (gm.round === gm.rounds ? 'Final' : 'Round ' + gm.round + ' of ' + gm.rounds) + '</b></p><ul class="lb">' + order.map((c, i) => { const p = pl.find(x => x.c === c); if (!p) return ''; return '<li><span class="n">' + (i + 1) + '</span><span>' + avHtml(avs[c], p.s, 'av') + ' ' + esc(p.s) + (c === CID ? ' <span class="tag">you</span>' : '') + (p.out ? ' <span class="tag">out</span>' : '') + '</span><span class="sc">' + (p.sc ?? '–') + '</span></li>'; }).join('') + '</ul>';
+    }
+    card.innerHTML = h;
+  }
+  $('gmCard').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; send({ t:b.dataset.g, n:name }); b.disabled = true; };
+  setInterval(() => { const el = $('gmLeft'); if (el && st && st.gm && st.gm.tl) el.textContent = Math.max(0, Math.ceil((st.gm.tl - Date.now()) / 1000)) + 's left'; }, 250);
+  function renderTags(){   // host only: songs guests sang that need a genre or year for the game
+    const box = $('tagBox'), ut = st.ut || [];
+    if (!pin || !ut.length){ box.innerHTML = ''; return; }
+    if (box.contains(document.activeElement)) return;
+    box.innerHTML = '<div style="border-top:2px solid var(--line);padding-top:10px"><b>Song list: ' + ut.length + ' new song' + (ut.length > 1 ? 's' : '') + ' need a genre or year</b><p class="muted" style="margin:4px 0 0;font-size:13px">Songs guests sing are added to the Host Pick song list. Tag them so the game can pick them.</p></div>' + ut.map(x => '<div class="card" style="padding:10px;background:#0b0a12"><div style="font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center"><span>Song: <b>' + esc(x.t) + '</b> · Artist: ' + esc(x.a || '?') + '</span><button class="small ghost" data-tswap="' + esc(x.k) + '">Swap</button></div><div class="searchRow" style="grid-template-columns:2fr 1fr auto"><select data-tg="' + esc(x.k) + '">' + GENRES.slice(1).map(g => '<option' + (g === x.g ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select><input data-ty="' + esc(x.k) + '" inputmode="numeric" maxlength="4" placeholder="Year" value="' + (x.y || '') + '"><button class="small mint" data-tsave="' + esc(x.k) + '">Save</button></div></div>').join('');
+  }
+  $('tagBox').onclick = e => {
+    const sw = e.target.closest('[data-tswap]'); if (sw){ send({ t:'cmd', c:'tag', k:sw.dataset.tswap, sw:1, pin }); sw.textContent = 'Swapped'; sw.disabled = true; return; }
+    const b = e.target.closest('[data-tsave]'); if (!b) return;
+    const k = b.dataset.tsave, g = [...$('tagBox').querySelectorAll('[data-tg]')].find(x => x.dataset.tg === k).value, y = [...$('tagBox').querySelectorAll('[data-ty]')].find(x => x.dataset.ty === k).value;
+    send({ t:'cmd', c:'tag', k, g, y, pin }); b.textContent = 'Saved'; b.disabled = true;
+  };
+  $('hgG').innerHTML = GENRES.map(g => '<option>' + esc(g) + '</option>').join('');
+  $('hgOpen').onclick = () => { send({ t:'cmd', c:'gsetup', g:$('hgG').value, y1:$('hgY1').value, y2:$('hgY2').value, sh:$('hgSh').checked, pin }); toast('Sign-ups are open on the TV'); };
+  document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => { send({ t:'cmd', c:'cammode', m:b.dataset.cam, pin }); toast('Camera: ' + b.textContent); });
+  async function makeCollage(){
+    const L = snaps.slice(-12); if (!L.length) return;
+    try{ await document.fonts.load('40px Bungee'); }catch(e){}
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
+    g.fillStyle = '#0e0c16'; g.fillRect(0, 0, 1080, 1350);
+    g.textAlign = 'center'; g.fillStyle = '#ff3d7f'; g.font = '64px Bungee, sans-serif'; g.fillText('TOP MOMENTS', 540, 105);
+    g.fillStyle = '#c9c4e3'; g.font = '30px Rubik, sans-serif'; g.fillText(new Date().toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' }), 540, 150);
+    const cols = 3, w = 320, h = 240, gap = 20, x0 = (1080 - cols * w - (cols - 1) * gap) / 2;
+    const imgs = await Promise.all(L.map(x => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = x.img; })));
+    imgs.forEach((im, i) => {
+      const x = x0 + (i % cols) * (w + gap), y = 190 + Math.floor(i / cols) * (h + 50);
+      if (im) g.drawImage(im, x, y, w, h);
+      g.fillStyle = '#f4f1ff'; g.font = '22px Rubik, sans-serif'; g.textAlign = 'left';
+      g.fillText(fitText(g, L[i].s + ' · ' + L[i].why, w), x, y + h + 30);
+    });
+    g.textAlign = 'center'; g.fillStyle = '#2de1c2'; g.font = '28px Rubik, sans-serif'; g.fillText('Made with Karaoke Queue', 540, 1320);
+    collageUrl = c.toDataURL('image/jpeg', .9); $('collageImg').src = collageUrl; $('collageImg').classList.remove('hide'); $('collageShare').classList.remove('hide');
+    c.toBlob(b => collageBlob = b, 'image/jpeg', .9);
+  }
+  async function shareImg(blob, url, fname){
+    if (blob){
+      const file = new File([blob], fname, { type:blob.type });
+      try{ if (navigator.canShare && navigator.canShare({ files:[file] })){ await navigator.share({ files:[file], title:'Karaoke night' }); return; } }
+      catch(e){ if (e.name === 'AbortError') return; }
+    }
+    if (!url) return;
+    const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+    toast('Saved! If nothing downloaded, press and hold the image to save it.', 5000);
+  }
+  $('collageShare').onclick = () => shareImg(collageBlob, collageUrl, 'karaoke-top-moments.jpg');
   $('recapShare').onclick = async () => {
     if (recapBlob){
       const file = new File([recapBlob], 'karaoke-night.png', { type:'image/png' });
@@ -1831,8 +2225,34 @@ function join(){
   $('joinCode').focus();
 }
 
+/* ================= SINGER CAMERA PAGE ================= */
+async function camPage(room){
+  if (!(store.get('hostok', '') === HOST_HASH && store.get('cfgk', ''))){   // only the host's devices can be the camera
+    $('lock').classList.remove('hide');
+    $('lock').querySelector('p').textContent = 'Enter the host password to use this device as the singer camera. You only need to do this once.';
+    await new Promise(res => {
+      const go = async () => {
+        const pw = $('lockPw').value.trim();
+        if (await sha('karaokeq|' + pw) !== HOST_HASH){ toast('Wrong password'); return; }
+        store.set('cfgk', await deriveCfgKey(pw)); store.set('hostok', HOST_HASH); $('lock').classList.add('hide'); res();
+      };
+      $('lockGo').onclick = go; $('lockPw').onkeydown = e => { if (e.key === 'Enter') go(); };
+    });
+  }
+  $('cam').classList.remove('hide'); $('camRoom').textContent = room;
+  const T = await makeTransport(room);
+  let pin = '';
+  try{ const sealed = await T.cfgGet('rm_' + room); if (sealed) pin = String(JSON.parse(await unseal(store.get('cfgk', ''), sealed)).p); }catch(e){}
+  if (!pin && LOCAL) pin = P.get('pin') || '';
+  if (!pin){ $('camState').textContent = 'Room not open'; toast('That room is not open on a TV right now. Open the party screen first.', 7000); return; }
+  try{ await loadScript('cam.js'); }catch(e){ toast("Couldn't load the camera. Check the internet connection."); return; }
+  window.KQ_CAM({ room, T, $, toast, uid, pin, sha, iceDone });
+}
+
+const camRoom = (P.get('cam') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const room = (P.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-if (room) guest(room);
+if (camRoom) camPage(camRoom);
+else if (room) guest(room);
 else if (P.has('join')) join();
 else gate();
 }
