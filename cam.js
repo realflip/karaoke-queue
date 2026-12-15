@@ -13,10 +13,19 @@ window.KQ_CAM = async function(ctx){
   let facing = 'user', stream = null, bg = 'none', fx = 'none', showOnTv = true, pc = null, offerId = '', stopped = false;
   let seg = null, face = null, mp = null, bgCanvas = null;
 
-  const BGS = [['none', 'None'], ['blur', 'Blur'], ['stage', 'Stage'], ['beach', 'Beach'], ['space', 'Space']];
+  const BGS = [['none', 'None'], ['blur', 'Blur'], ['stage', 'Stage'], ['concert', 'Concert'], ['disco', 'Disco'], ['neon', 'Neon'], ['city', 'City night'], ['sunset', 'Sunset'], ['beach', 'Beach'], ['space', 'Space']];
+  // your own photos, kept on this device only
+  const MYKEY = 'kq_cambg';
+  let mine = []; try{ mine = JSON.parse(localStorage.getItem(MYKEY) || '[]'); }catch(e){}
+  const saveMine = () => { try{ localStorage.setItem(MYKEY, JSON.stringify(mine)); return true; }catch(e){ return false; } };
+  const imgCache = {};
+  const myImg = id => { const m = mine.find(x => x.id === id); if (!m) return null; if (!imgCache[id]){ const im = new Image(); im.src = m.src; imgCache[id] = im; } return imgCache[id]; };
   const FXS = [['none', 'None'], ['shades', 'Shades'], ['crown', 'Crown'], ['hat', 'Party hat'], ['glow', 'Glow']];
   const chips = () => {
-    $('camBg').innerHTML = BGS.map(b => '<button type="button" data-bg="' + b[0] + '" class="' + (b[0] === bg ? 'on' : '') + '">' + b[1] + '</button>').join('');
+    $('camBg').innerHTML = BGS.map(b => '<button type="button" data-bg="' + b[0] + '" class="' + (b[0] === bg ? 'on' : '') + '">' + b[1] + '</button>').join('')
+      + mine.map((m, i) => '<button type="button" data-bg="my:' + m.id + '" class="' + ('my:' + m.id === bg ? 'on' : '') + '" style="padding:3px 10px 3px 3px;display:inline-flex;align-items:center;gap:6px"><img alt="" src="' + m.src + '" style="width:44px;height:33px;object-fit:cover;border-radius:6px">Photo ' + (i + 1) + '</button>').join('')
+      + '<button type="button" data-bg="add" class="ghost">+ Add your photo</button>'
+      + (bg.startsWith('my:') ? '<button type="button" data-bg="del" class="ghost">Remove this photo</button>' : '');
     $('camFx').innerHTML = FXS.map(b => '<button type="button" data-fx="' + b[0] + '" class="' + (b[0] === fx ? 'on' : '') + '">' + b[1] + '</button>').join('');
   };
   const state = (txt, good) => { $('camState').textContent = txt; $('camState').className = 'tag ' + (good ? 'mint' : ''); };
@@ -64,6 +73,37 @@ window.KQ_CAM = async function(ctx){
       b.fillStyle = '#ffd96b'; b.beginPath(); b.arc(W * .8, H * .18, 40, 0, 7); b.fill();
       b.fillStyle = '#1f8fb8'; b.fillRect(0, H * .55, W, H * .15);
       b.fillStyle = '#f2d59b'; b.fillRect(0, H * .7, W, H * .3);
+    } else if (kind === 'concert'){
+      b.fillStyle = '#0b0618'; b.fillRect(0, 0, W, H);
+      [['#ff3d7f', 60], ['#2de1c2', 230], ['#ffd23f', 410], ['#7a5cff', 580]].forEach(([col, x]) => { const gr = b.createRadialGradient(x, 0, 5, x, 0, 330); gr.addColorStop(0, col); gr.addColorStop(1, 'transparent'); b.globalAlpha = .55; b.fillStyle = gr; b.fillRect(0, 0, W, H); });
+      b.globalAlpha = 1; b.fillStyle = '#05030b';
+      for (let x = -20; x < W + 40; x += 34){ const hh = 70 + Math.random() * 40; b.beginPath(); b.arc(x, H - hh, 16, 0, 7); b.fill(); b.fillRect(x - 20, H - hh + 10, 40, hh); if (Math.random() < .3){ b.fillRect(x + 6, H - hh - 60, 8, 50); } }
+    } else if (kind === 'disco'){
+      const gr = b.createRadialGradient(W / 2, H * .25, 10, W / 2, H * .4, W * .8); gr.addColorStop(0, '#3b1d5e'); gr.addColorStop(1, '#0d0718'); b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      const cols = ['#ff3d7f', '#2de1c2', '#ffd23f', '#7a5cff', '#ff8a3d'];
+      for (let i = 0; i < 140; i++){ b.globalAlpha = .25 + Math.random() * .5; b.fillStyle = cols[i % cols.length]; b.beginPath(); b.arc(Math.random() * W, Math.random() * H, 2 + Math.random() * 6, 0, 7); b.fill(); }
+      b.globalAlpha = 1; b.strokeStyle = '#aaa'; b.lineWidth = 2; b.beginPath(); b.moveTo(W / 2, 0); b.lineTo(W / 2, H * .12); b.stroke();
+      const r = 48; for (let y = -r; y < r; y += 10) for (let x = -r; x < r; x += 10){ if (x * x + y * y > r * r) continue; const v = 150 + Math.random() * 105; b.fillStyle = 'rgb(' + v + ',' + v + ',' + (v + 20 > 255 ? 255 : v + 20) + ')'; b.fillRect(W / 2 + x, H * .12 + r + y, 9, 9); }
+    } else if (kind === 'neon'){
+      b.fillStyle = '#0a0420'; b.fillRect(0, 0, W, H);
+      const gr = b.createLinearGradient(0, 0, 0, H * .55); gr.addColorStop(0, '#24005a'); gr.addColorStop(1, '#ff3d7f'); b.fillStyle = gr; b.fillRect(0, 0, W, H * .55);
+      b.fillStyle = '#ffd23f'; b.beginPath(); b.arc(W / 2, H * .55, 90, Math.PI, 0); b.fill();
+      b.strokeStyle = '#2de1c2'; b.lineWidth = 2; b.shadowColor = '#2de1c2'; b.shadowBlur = 8;
+      for (let i = 0; i <= 12; i++){ b.beginPath(); b.moveTo(W / 2, H * .55); b.lineTo(-W + i * W / 4, H); b.stroke(); }
+      for (let y = H * .58, d = 6; y < H; y += d, d *= 1.35){ b.beginPath(); b.moveTo(0, y); b.lineTo(W, y); b.stroke(); }
+      b.shadowBlur = 0;
+    } else if (kind === 'city'){
+      const gr = b.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#060b24'); gr.addColorStop(1, '#25165a'); b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      b.fillStyle = '#f4f1d0'; b.beginPath(); b.arc(W * .82, H * .16, 26, 0, 7); b.fill();
+      for (let x = 0; x < W;){ const bw = 30 + Math.random() * 60, bh = 120 + Math.random() * 230; b.fillStyle = '#0c0a1e'; b.fillRect(x, H - bh, bw, bh);
+        for (let wy = H - bh + 10; wy < H - 10; wy += 16) for (let wx = x + 6; wx < x + bw - 8; wx += 12) if (Math.random() < .45){ b.fillStyle = Math.random() < .8 ? '#ffd96b' : '#8fd3ff'; b.fillRect(wx, wy, 5, 8); }
+        x += bw + 4; }
+    } else if (kind === 'sunset'){
+      const gr = b.createLinearGradient(0, 0, 0, H * .62); gr.addColorStop(0, '#3a1c71'); gr.addColorStop(.5, '#d76d77'); gr.addColorStop(1, '#ffaf7b'); b.fillStyle = gr; b.fillRect(0, 0, W, H * .62);
+      b.fillStyle = '#ffd96b'; b.beginPath(); b.arc(W * .5, H * .62, 70, Math.PI, 0); b.fill();
+      const sea = b.createLinearGradient(0, H * .62, 0, H); sea.addColorStop(0, '#c06a6a'); sea.addColorStop(1, '#2b1640'); b.fillStyle = sea; b.fillRect(0, H * .62, W, H * .38);
+      b.fillStyle = '#1a0d22'; b.save(); b.translate(W * .1, H); b.rotate(-.12); b.fillRect(-6, -300, 12, 300);
+      for (let i = 0; i < 7; i++){ b.save(); b.translate(0, -300); b.rotate(-1.4 + i * .45); b.beginPath(); b.ellipse(60, 0, 62, 11, 0, 0, 7); b.fill(); b.restore(); } b.restore();
     } else if (kind === 'space'){
       b.fillStyle = '#070a1f'; b.fillRect(0, 0, W, H);
       for (let i = 0; i < 160; i++){ b.fillStyle = 'rgba(255,255,255,' + Math.random() + ')'; b.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
@@ -131,6 +171,7 @@ window.KQ_CAM = async function(ctx){
       }catch(e){}
       if (ok){
         if (bg === 'blur'){ sg.drawImage(frame, 0, 0, 80, 60); g.drawImage(small, 0, 0, W, H); }
+        else if (bg.startsWith('my:')){ const im = myImg(bg.slice(3)); if (im && im.complete && im.naturalWidth) g.drawImage(im, 0, 0, W, H); else g.drawImage(frame, 0, 0); }
         else g.drawImage(bgCanvas || (bgCanvas = makeBg(bg)), 0, 0);
         fg.globalCompositeOperation = 'destination-in'; fg.drawImage(mask, 0, 0, W, H); fg.globalCompositeOperation = 'source-over';
         g.drawImage(frame, 0, 0);
@@ -167,8 +208,29 @@ window.KQ_CAM = async function(ctx){
   /* --- controls --- */
   $('camBg').onclick = async e => {
     const b = e.target.closest('[data-bg]'); if (!b) return;
+    if (b.dataset.bg === 'add'){ $('camFile').click(); return; }
+    if (b.dataset.bg === 'del'){
+      const id = bg.slice(3); mine = mine.filter(x => x.id !== id); delete imgCache[id]; saveMine(); bg = 'none'; chips(); return;
+    }
     bg = b.dataset.bg; bgCanvas = null; chips();
     if (bg !== 'none') try{ await ensureSeg(); }catch(err){ $('camNote').textContent = "Background effects couldn't load on this device."; bg = 'none'; chips(); }
+  };
+  $('camFile').onchange = async () => {   // turn a photo into a background: crop to fit, shrink, keep on this device
+    const f = $('camFile').files[0]; $('camFile').value = ''; if (!f) return;
+    const url = URL.createObjectURL(f), im = new Image();
+    try{ await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; }); }
+    catch(e){ toast("That file isn't a photo this device can open."); return; }
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const k = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+    x.drawImage(im, (W - im.naturalWidth * k) / 2, (H - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k);
+    URL.revokeObjectURL(url);
+    const m = { id:uid(6), src:c.toDataURL('image/jpeg', .8) };
+    mine.push(m);
+    while (mine.length > 12) mine.shift();
+    while (!saveMine() && mine.length > 1) mine.shift();
+    bg = 'my:' + m.id; chips();
+    try{ await ensureSeg(); }catch(err){ $('camNote').textContent = "Background effects couldn't load on this device."; bg = 'none'; chips(); }
+    toast('Photo added as a background');
   };
   $('camFx').onclick = async e => {
     const b = e.target.closest('[data-fx]'); if (!b) return;

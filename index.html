@@ -219,6 +219,10 @@ a{color:var(--mint)}
 .slot{font-family:Bungee;font-size:clamp(28px,4vw,52px);color:var(--gold);min-height:1.2em;max-width:1000px}
 #cam{max-width:760px;margin:0 auto;padding-bottom:30px}
 
+#guest .help,#cam .help{font-size:13px;color:var(--dim)}
+.gameBox{display:grid;gap:8px;border:2px solid var(--line);border-radius:14px;padding:12px}
+.gameBox .gHead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px}
+
 /* ---------- JOIN ---------- */
 #join{max-width:440px;margin:0 auto;padding:40px 20px;display:grid;gap:16px;text-align:center}
 #join .logo{font-size:32px}
@@ -253,6 +257,7 @@ a{color:var(--mint)}
       <button id="hStats" class="small">Stats</button>
       <button id="hWide" class="small">Hide list</button>
       <button id="hFull" class="small">Full screen</button>
+      <button id="hGames" class="small gold">Games</button>
       <button id="hSet" class="small">Settings</button>
     </div>
   </header>
@@ -368,11 +373,6 @@ a{color:var(--mint)}
     <label class="chk"><input type="checkbox" id="sFair"> Fair rotation (everyone gets a turn before anyone sings twice)</label>
     <label class="chk"><input type="checkbox" id="sRes"> Show the score screen after each song</label>
     <label class="chk"><input type="checkbox" id="sSfx"> Drumroll and cymbal sounds when a singer is introduced</label>
-    <label>Challenge cards (dares on the intro screen)
-      <select id="sCh"><option value="0">Off</option><option value="3">Sometimes (about 1 in 3 songs)</option><option value="1">Every song</option></select>
-    </label>
-    <label class="chk"><input type="checkbox" id="sTb"> Team battle (guests pick a team; teams take turns)</label>
-    <div class="searchRow" style="grid-template-columns:1fr 1fr"><input id="sT0" maxlength="16" placeholder="Team 1 name"><input id="sT1" maxlength="16" placeholder="Team 2 name"></div>
     <label>Songs each person can have waiting
       <select id="sMax"><option>1</option><option>2</option><option>3</option><option>5</option><option value="99">No limit</option></select>
     </label>
@@ -395,13 +395,6 @@ a{color:var(--mint)}
       <button id="sAwards" class="gold">End party and show awards</button>
     </div>
     <div style="display:grid;gap:8px;border:2px solid var(--line);border-radius:14px;padding:12px">
-      <b>Let the Host Pick (game)</b>
-      <div class="searchRow" style="grid-template-columns:2fr 1fr 1fr"><select id="gGenre" aria-label="Genre"></select><input id="gY1" inputmode="numeric" maxlength="4" placeholder="From year"><input id="gY2" inputmode="numeric" maxlength="4" placeholder="To year"></div>
-      <label class="chk"><input type="checkbox" id="gShort" checked> 90-second rounds</label>
-      <div class="ctl"><button class="gold" id="gOpen">Open sign-ups</button><button class="ghost" id="gEndBtn">End game</button></div>
-      <span class="help">Players join from their phones (Live tab). Each turn the app picks a random song in this genre and years for the next singer; one veto each. 3 rounds, lowest scores are out, the final is 2 singers. Uses your YouTube key.</span>
-    </div>
-    <div style="display:grid;gap:8px;border:2px solid var(--line);border-radius:14px;padding:12px">
       <b>Singer camera</b>
       <select id="sCam"><option value="side">Show in the side list (default)</option><option value="pop">Pop-out over the video</option><option value="off">Hide the camera</option></select>
       <div class="me"><div class="qrbig" id="camQr" style="padding:6px"></div><span class="help">On your spare phone, tablet or laptop, scan this or open <b id="camUrl"></b>, sign in once with the host password, and point it at the singer.</span></div>
@@ -415,6 +408,39 @@ a{color:var(--mint)}
     <div class="ctl" style="justify-content:flex-end">
       <button id="sClose" class="hot">Save</button>
     </div>
+  </div>
+</div>
+
+<div class="modal hide" id="gamesModal">
+  <div class="box">
+    <h2>Games</h2>
+    <p class="muted" style="margin:-6px 0 0">Party games and extras. Changes take effect right away.</p>
+    <div class="gameBox">
+      <div class="gHead"><b>🎰 Let the Host Pick</b><span class="tag" id="gmStatus">Not running</span></div>
+      <span class="help">The app picks a random song for each singer from the genre and years you choose. One veto each, 3 elimination rounds, the final is 2 singers. Players join from their phones (Live tab). Uses your YouTube key.</span>
+      <div class="searchRow" style="grid-template-columns:2fr 1fr 1fr"><select id="gGenre" aria-label="Genre"></select><input id="gY1" inputmode="numeric" maxlength="4" placeholder="From year"><input id="gY2" inputmode="numeric" maxlength="4" placeholder="To year"></div>
+      <label class="chk"><input type="checkbox" id="gShort" checked> 90-second rounds</label>
+      <div class="ctl"><button class="gold" id="gOpen">Open sign-ups</button><button class="mint" id="gStartM">Start game</button><button class="ghost" id="gEndBtn">End game</button></div>
+    </div>
+    <div class="gameBox">
+      <div class="gHead"><b>⚔️ Team battle</b><label class="chk" style="margin:0"><input type="checkbox" id="sTb"> On</label></div>
+      <span class="help">Guests pick a team on their phones; teams take turns singing and the scoreboard shows team points.</span>
+      <div class="searchRow" style="grid-template-columns:1fr 1fr"><input id="sT0" maxlength="16" placeholder="Team 1 name"><input id="sT1" maxlength="16" placeholder="Team 2 name"></div>
+    </div>
+    <div class="gameBox">
+      <div class="gHead"><b>🃏 Challenge cards</b></div>
+      <span class="help">Fun dares shown on the singer's intro screen.</span>
+      <select id="sCh"><option value="0">Off</option><option value="3">Sometimes (about 1 in 3 songs)</option><option value="1">Every song</option></select>
+    </div>
+    <div class="gameBox">
+      <div class="gHead"><b>🔥 Hype meter and ENCORE</b><span class="tag mint">Always on</span></div>
+      <span class="help">Reactions fill the meter; a full meter triggers ENCORE and bonus team points.</span>
+    </div>
+    <div class="gameBox">
+      <div class="gHead"><b>🎡 Song roulette</b><span class="tag mint">Always on</span></div>
+      <span class="help">Guests spin it in the Songbook tab on their phones for a random song.</span>
+    </div>
+    <div class="ctl" style="justify-content:flex-end"><button id="gmClose" class="hot">Done</button></div>
   </div>
 </div>
 
@@ -539,7 +565,8 @@ a{color:var(--mint)}
       <p class="muted" style="margin:0">Enter the host PIN (shown in Settings on the TV).</p>
       <div class="searchRow"><input id="gPin" inputmode="numeric" placeholder="PIN"><button class="hot" id="gPinGo">Unlock</button></div>
     </div>
-    <div class="card hide" id="ctlCard">
+    <div class="hide" id="ctlCard" style="display:grid;gap:14px">
+    <div class="card">
       <h3>Remote control</h3>
       <div class="ctl">
         <button class="hot" data-cmd="pause">Pause</button>
@@ -549,20 +576,34 @@ a{color:var(--mint)}
         <button data-cmd="stats">Show/hide stats on TV</button>
         <button class="gold" data-cmd="awards">End party: show awards</button>
       </div>
-      <div style="display:grid;gap:8px;border-top:2px solid var(--line);padding-top:10px">
-        <b>Let the Host Pick</b>
+    </div>
+    <div class="card">
+      <h3>Games</h3>
+      <div class="gameBox">
+        <b>🎰 Let the Host Pick</b>
         <select id="hgG" aria-label="Genre"></select>
         <div class="searchRow" style="grid-template-columns:1fr 1fr"><input id="hgY1" inputmode="numeric" maxlength="4" placeholder="From year"><input id="hgY2" inputmode="numeric" maxlength="4" placeholder="To year"></div>
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hgSh" checked style="width:22px;height:22px"> 90-second rounds</label>
         <div class="ctl"><button class="gold" id="hgOpen">Open sign-ups</button><button class="mint" data-cmd="gstart">Start game</button><button data-cmd="gnext">Skip the wait</button><button class="ghost" data-cmd="gend">End game</button></div>
       </div>
+      <div class="gameBox">
+        <label style="display:flex;gap:8px;align-items:center;justify-content:space-between"><b>⚔️ Team battle</b><input type="checkbox" id="htTb" style="width:24px;height:24px"></label>
+        <div class="searchRow" style="grid-template-columns:1fr 1fr auto"><input id="htT0" maxlength="16" placeholder="Team 1 name"><input id="htT1" maxlength="16" placeholder="Team 2 name"><button class="small mint" id="htSave">Save</button></div>
+      </div>
+      <div class="gameBox">
+        <b>🃏 Challenge cards</b>
+        <select id="hcCh"><option value="0">Off</option><option value="3">Sometimes (about 1 in 3 songs)</option><option value="1">Every song</option></select>
+      </div>
+      <div id="tagBox" style="display:grid;gap:8px"></div>
+    </div>
+    <div class="card">
       <div style="display:grid;gap:8px;border-top:2px solid var(--line);padding-top:10px">
         <b>Singer camera on the TV</b>
         <div class="ctl"><button data-cam="side">Side list</button><button data-cam="pop">Pop-out</button><button data-cam="off">Hide</button></div>
       </div>
-      <div id="tagBox" style="display:grid;gap:8px"></div>
       <p class="muted" style="margin:0;font-size:14px">In the Queue tab you can now move any song to the front or remove it.</p>
       <a href="#" id="gLock">Lock host controls</a>
+    </div>
     </div>
   </div>
 </div>
@@ -606,6 +647,8 @@ a{color:var(--mint)}
     <canvas id="camCv" style="width:100%;border-radius:18px;border:3px solid var(--hot);background:#000"></canvas>
     <label class="card" style="display:flex;align-items:center;justify-content:space-between;font-weight:500">Show me on the TV <input type="checkbox" id="camOn" checked style="width:26px;height:26px"></label>
     <b>Background</b><div class="chips" id="camBg"></div>
+    <input type="file" id="camFile" accept="image/*" class="hide">
+    <span class="help" style="margin-top:-6px">Add your own: save any photo to this device, then tap <b>+ Add your photo</b>. Photos stay on this device.</span>
     <b>Face filter</b><div class="chips" id="camFx"></div>
     <p class="muted" id="camNote" style="margin:0;font-size:13px"></p>
     <div class="ctl"><button id="camFlip">Flip camera</button><button class="hot" id="camStop">Stop camera</button></div>
@@ -1041,7 +1084,7 @@ async function host(){
         rate: rt ? { id:rt.id, s:who(rt), c:rt.c } : null,
         last: lastDone ? { id:lastDone.id, s:who(lastDone), t:lastDone.t.slice(0, 70), sc:perf(lastDone), cr:crowdAvg(lastDone), vo:lastDone.voice ? lastDone.voice.score : null, re:lastDone.reacts || 0, enc:lastDone.enc ? 1 : 0 } : null,
         gm: gState(), ut: Object.entries(cat).filter(([k, x]) => !x.g || !x.y).slice(0, 20).map(([k, x]) => ({ k, t:x.t, a:x.a, g:x.g, y:x.y })),
-        st, lb, ps, tb: S.tb ? { n:S.tn, p:tp } : null, hy:Math.round(hype), aw:awShown, ts:Date.now()
+        st, lb, ps, tb: S.tb ? { n:S.tn, p:tp } : null, chf:S.ch, tn:S.tn, hy:Math.round(hype), aw:awShown, ts:Date.now()
       });
     }, Math.max(T && T.slow ? 400 : 150, lastB + (T && T.slow ? 1500 : 300) - Date.now()));
   }
@@ -1167,6 +1210,8 @@ async function host(){
       else if (d.c === 'gstart') gStartGame();
       else if (d.c === 'gend') gStopGame();
       else if (d.c === 'gnext'){ if (S.game && S.game.ph === 'standings') gNextRound(); else if (S.game && S.game.ph === 'pick' && S.game.cur) gGo(); else if (S.game && S.game.ph === 'order') gTurn(); }
+      else if (d.c === 'teams'){ S.tb = !!d.on; if (d.n0) S.tn[0] = String(d.n0).slice(0, 16); if (d.n1) S.tn[1] = String(d.n1).slice(0, 16); save(); ui(); render(); broadcast(); }
+      else if (d.c === 'chal'){ S.ch = [0, 1, 3].includes(+d.v) ? +d.v : 0; save(); broadcast(); }
       else if (d.c === 'cammode'){ S.camMode = ['side', 'pop', 'off'].includes(d.m) ? d.m : 'side'; save(); camUi(); }
       else if (d.c === 'tag'){ const x = cat[d.k]; if (x){ if (d.sw){ [x.t, x.a] = [x.a, x.t]; } else { if (GENRES.includes(d.g) && d.g !== 'Any') x.g = d.g; if (+d.y > 1900) x.y = +d.y; } store.set('cat', cat); broadcast(); } }
       else if (d.c === 'top'){ const x = S.songs.find(x => x.id === d.id); if (x){ x.top = Date.now(); save(); render(); broadcast(); } }
@@ -1449,7 +1494,7 @@ async function host(){
     $('sTheme').value = S.theme || ''; $('sZoom').value = String(S.zoom || 'auto'); $('sPin').value = S.pin; $('sFair').checked = S.fair; $('sRes').checked = S.res !== false; $('sSfx').checked = S.sfx !== false;
     $('sMax').value = String(S.max); $('sGap').value = String(S.gap); $('sKey').value = S.key;
     $('sCam').value = S.camMode || 'side'; qr($('camQr'), BASE + '?cam=' + S.room, 110); $('camUrl').textContent = (BASE + '?cam=' + S.room).replace(/^https?:\/\//, '');
-    $('sPref').value = S.pref || ''; $('sCh').value = String(S.ch); $('sTb').checked = !!S.tb; $('sT0').value = S.tn[0]; $('sT1').value = S.tn[1];
+    $('sPref').value = S.pref || '';
     $('setModal').classList.remove('hide'); $('sTheme').focus();
   };
   $('sClose').onclick = () => {
@@ -1461,7 +1506,6 @@ async function host(){
     const oldKey = S.key; S.key = $('sKey').value.trim(); if (S.key !== oldKey){ sCache.clear(); shareKey(); }
     S.pref = $('sPref').value.trim(); sCache.clear();
     S.camMode = $('sCam').value;
-    S.ch = +$('sCh').value; S.tb = $('sTb').checked; S.tn = [$('sT0').value.trim() || 'Red team', $('sT1').value.trim() || 'Blue team'];
     save(); ui(); render(); broadcast(); $('setModal').classList.add('hide');
   };
   $('sAwards').onclick = showAwards;
@@ -1484,8 +1528,22 @@ async function host(){
   $('sZoom').onchange = () => { S.zoom = $('sZoom').value; fit(); };
   $('sCam').onchange = () => { S.camMode = $('sCam').value; camUi(); };
   $('gGenre').innerHTML = GENRES.map(g => '<option>' + esc(g) + '</option>').join('');
-  $('gOpen').onclick = () => { $('setModal').classList.add('hide'); gOpen({ g:$('gGenre').value, y1:$('gY1').value, y2:$('gY2').value, sh:$('gShort').checked }); };
-  $('gEndBtn').onclick = () => { $('setModal').classList.add('hide'); gStopGame(); };
+  /* --- Games menu --- */
+  function gamesUi(){
+    const G = S.game;
+    $('gmStatus').textContent = !G ? 'Not running' : G.ph === 'signup' ? 'Sign-ups open (' + G.players.length + ')' : G.ph === 'done' ? 'Finished' : 'Round ' + G.round + ' of ' + (G.plan || []).length;
+    $('gmStatus').className = 'tag' + (G ? ' mint' : '');
+    $('gStartM').disabled = !(G && G.ph === 'signup'); $('gEndBtn').disabled = !G;
+    $('sCh').value = String(S.ch); $('sTb').checked = !!S.tb; $('sT0').value = S.tn[0]; $('sT1').value = S.tn[1];
+  }
+  $('hGames').onclick = () => { gamesUi(); $('gamesModal').classList.remove('hide'); };
+  $('gmClose').onclick = () => $('gamesModal').classList.add('hide');
+  const teamsSave = () => { S.tb = $('sTb').checked; S.tn = [$('sT0').value.trim() || 'Red team', $('sT1').value.trim() || 'Blue team']; save(); ui(); render(); broadcast(); };
+  $('sTb').onchange = teamsSave; $('sT0').onchange = teamsSave; $('sT1').onchange = teamsSave;
+  $('sCh').onchange = () => { S.ch = +$('sCh').value; save(); broadcast(); };
+  $('gOpen').onclick = () => { $('gamesModal').classList.add('hide'); gOpen({ g:$('gGenre').value, y1:$('gY1').value, y2:$('gY2').value, sh:$('gShort').checked }); };
+  $('gStartM').onclick = () => { $('gamesModal').classList.add('hide'); gStartGame(); };
+  $('gEndBtn').onclick = () => { $('gamesModal').classList.add('hide'); gStopGame(); };
   addEventListener('resize', fit);
   document.addEventListener('fullscreenchange', () => setTimeout(fit, 200));
   fit();
@@ -1964,7 +2022,7 @@ async function guest(room){
     if (st.aw && JSON.stringify(st.aw) !== lastAw){ lastAw = JSON.stringify(st.aw); makeRecap(); }
     const sk = snaps.length + '|' + (snaps[0] && snaps[0].img.length);
     if (st.aw && snaps.length && sk !== lastSnaps){ lastSnaps = sk; makeCollage(); }
-    renderGame(); renderTags();
+    renderGame(); renderTags(); renderGameCtl();
   }
   function fitText(g, s, max){ s = String(s); if (g.measureText(s).width <= max) return s; while (s.length > 1 && g.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; }
   async function makeRecap(){
@@ -2023,6 +2081,14 @@ async function guest(room){
     const k = b.dataset.tsave, g = [...$('tagBox').querySelectorAll('[data-tg]')].find(x => x.dataset.tg === k).value, y = [...$('tagBox').querySelectorAll('[data-ty]')].find(x => x.dataset.ty === k).value;
     send({ t:'cmd', c:'tag', k, g, y, pin }); b.textContent = 'Saved'; b.disabled = true;
   };
+  const sendTeams = () => { send({ t:'cmd', c:'teams', on:$('htTb').checked, n0:$('htT0').value.trim(), n1:$('htT1').value.trim(), pin }); toast('Team battle ' + ($('htTb').checked ? 'on' : 'off')); };
+  $('htTb').onchange = sendTeams; $('htSave').onclick = sendTeams;
+  $('hcCh').onchange = () => { send({ t:'cmd', c:'chal', v:$('hcCh').value, pin }); toast('Challenge cards updated'); };
+  function renderGameCtl(){   // keep the host phone's game switches in step with the TV
+    const box = $('ctlCard'); if (!st || box.contains(document.activeElement)) return;
+    $('htTb').checked = !!st.tb; if (st.chf != null) $('hcCh').value = String(st.chf);
+    if (st.tn){ $('htT0').value = st.tn[0]; $('htT1').value = st.tn[1]; }
+  }
   $('hgG').innerHTML = GENRES.map(g => '<option>' + esc(g) + '</option>').join('');
   $('hgOpen').onclick = () => { send({ t:'cmd', c:'gsetup', g:$('hgG').value, y1:$('hgY1').value, y2:$('hgY2').value, sh:$('hgSh').checked, pin }); toast('Sign-ups are open on the TV'); };
   document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => { send({ t:'cmd', c:'cammode', m:b.dataset.cam, pin }); toast('Camera: ' + b.textContent); });
