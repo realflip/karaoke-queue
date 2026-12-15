@@ -9,7 +9,7 @@ A party karaoke app. The TV plays the songs; guests use their own phones to add 
 1. **On the TV** (Fire Stick Silk browser, smart TV browser, or Android tablet in Chrome): open the app's address. The first time on each device it asks for the **host password**. Then press **Start the party**.
 2. **Guests** scan the QR code on the TV with their phone camera (or open https://realflip.github.io/karaoke-queue/?join and type the 6-letter room code).
 3. Guests type their name once, then paste a YouTube link, pick from the **Songbook**, or spin the **Song roulette**. Add a partner's name for a **duet**.
-4. Between songs, the TV introduces the next singer with a spotlight and drumroll, with a short countdown.
+4. Between songs, the TV introduces the next singer with a spotlight and drumroll, a short countdown and the current leaderboard.
 
 ## What guests can do (phone tabs)
 - **Add**: paste a YouTube link (or search, if turned on). Optional duet partner.
@@ -17,7 +17,7 @@ A party karaoke app. The TV plays the songs; guests use their own phones to add 
 - **Live**: send emoji reactions that float across the TV, rate the current singer 1 to 5 stars, and when it's their turn, turn on the **voice score**.
 - **Songbook**: every song that has played well at your parties, with play counts and best scores, plus **Song roulette**.
 - **Stats**: their own "Your night" card, tonight's numbers, the leaderboard, team scores, and after the party a recap image to share.
-- Guests can add a **selfie** when they enter their name; it shows on the TV intro, the queue and the leaderboard. Photos are removed from the database when you start a new party.
+- Guests can add a **photo** when they enter their name: take a selfie or choose one from the phone, zoom and move it, and add a filter (Glow, Warm, Cool, Pop, B&W, Vintage) or a sticker. It shows on the TV intro, the queue and the leaderboard. Photos are removed from the database when you start a new party.
 
 ## Fun extras
 - **Reactions** are limited to 5 per guest every 10 seconds (and each guest counts at most 15 per song) so nobody can spam.
@@ -44,6 +44,8 @@ A party karaoke app. The TV plays the songs; guests use their own phones to add 
 Party theme, screen size, fair rotation, score screen on/off, drumroll sounds on/off, songs per person, countdown length, PIN, YouTube search key, end party, clear queue, new room code, clear songbook.
 
 ## Optional: turn on in-app search
+You only paste the key once: it's saved encrypted with your host password, and any TV you unlock with the password picks it up automatically. Guests never see the key; their searches go through the TV. Results from your **preferred channels** (Settings, best first, CoversPH at the top by default) are listed first, and videos that can't play outside YouTube are left out.
+
 1. Go to https://console.cloud.google.com/ and sign in with a Google account.
 2. Open the "karaoke-queue" project (or create one).
 3. **APIs & Services → Library**, search **YouTube Data API v3**, click **Enable**.

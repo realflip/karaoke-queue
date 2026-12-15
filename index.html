@@ -186,6 +186,18 @@ a{color:var(--mint)}
 .reacts.cool button{opacity:.35}
 .me{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
 
+/* ---------- leaderboard strip, photo editor ---------- */
+.lbStrip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px}
+.lbStrip .lbl{width:100%;font-size:14px;margin:0}
+.lbStrip span{display:inline-flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid #ffffff20;border-radius:999px;padding:4px 14px 4px 4px;font-size:clamp(14px,1.4vw,18px)}
+.lbStrip span b{font-family:Bungee;color:var(--gold)}
+.lbStrip span em{font-style:normal;font-family:Bungee;color:var(--mint)}
+.lbStrip .av{width:32px;height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:6px 12px;min-height:38px;font-size:14px;border-radius:999px;background:#0b0a12;border:2px solid var(--line)}
+.chips button.on{border-color:var(--gold);color:var(--gold)}
+#avCv{touch-action:none;cursor:grab}
+
 /* ---------- JOIN ---------- */
 #join{max-width:440px;margin:0 auto;padding:40px 20px;display:grid;gap:16px;text-align:center}
 #join .logo{font-size:32px}
@@ -244,6 +256,7 @@ a{color:var(--mint)}
         <div class="qrbig" id="qrBig"></div>
         <div class="song">Scan with your phone camera to add a song</div>
         <div class="muted" id="idleUrl"></div>
+        <div class="lbStrip" id="idleLb"></div>
       </div>
 
       <div class="over hide" id="ovNext">
@@ -257,6 +270,7 @@ a{color:var(--mint)}
           <button class="hot" id="nxGo">Start now</button>
           <button id="nxSkip">Skip this song</button>
         </div>
+        <div class="lbStrip" id="nxLb"></div>
       </div>
 
       <div class="over hide" id="ovRes">
@@ -337,9 +351,13 @@ a{color:var(--mint)}
       <input id="sPin" inputmode="numeric" maxlength="6">
       <span class="help">Anyone with this PIN can skip, pause and remove songs from their phone (Host button at the top of the phone page).</span>
     </label>
+    <label>Preferred karaoke channels (best first, one per line)
+      <textarea id="sPref" rows="5" style="width:100%;background:#0b0a12;border:2px solid var(--line);border-radius:12px;padding:10px;color:inherit;font:inherit;font-size:15px"></textarea>
+      <span class="help">In-app search lists these channels' videos first, in this order. Channels that block playing outside YouTube are left out automatically.</span>
+    </label>
     <label>YouTube API key (optional)
       <input id="sKey" placeholder="Paste key to turn on in-app song search" autocomplete="off">
-      <span class="help">Without a key, guests paste YouTube links (works fine). With a free key, guests can search inside the app (about 100 searches a day). See the setup guide.</span>
+      <span class="help">Paste it once: it's saved encrypted with your host password, so every TV you unlock gets it automatically. Guests never see it; their searches go through the TV. About 100 searches a day for free.</span>
     </label>
     <div class="ctl">
       <button id="sAwards" class="gold">End party and show awards</button>
@@ -483,8 +501,17 @@ a{color:var(--mint)}
     <h2>What's your name?</h2>
     <p class="muted" style="margin:0">It shows on the TV when it's your turn.</p>
     <input id="nameIn" maxlength="20" placeholder="Your name" autocomplete="nickname" enterkeyhint="done">
-    <div class="me"><img id="avPrev" class="av mid hide" alt=""><div style="display:grid;gap:6px"><button type="button" class="ghost" id="avBtn">Add a selfie (optional)</button><span class="muted" style="font-size:13px">Your face shows on the TV when it's your turn.</span></div></div>
+    <div class="me"><img id="avPrev" class="av mid hide" alt=""><div style="display:grid;gap:6px"><div class="ctl"><button type="button" class="ghost small" id="avCam">Take a selfie</button><button type="button" class="ghost small" id="avPick">Choose a photo</button><button type="button" class="ghost small hide" id="avDel">Remove</button></div><span class="muted" style="font-size:13px">Optional. Your photo shows on the TV when it's your turn.</span></div></div>
     <input type="file" id="avFile" accept="image/*" capture="user" class="hide">
+    <input type="file" id="avFile2" accept="image/*" class="hide">
+    <div id="avEdit" class="hide" style="display:grid;gap:10px">
+      <canvas id="avCv" width="320" height="320" style="width:200px;height:200px;border-radius:50%;justify-self:center;border:3px solid var(--gold)"></canvas>
+      <span class="muted" style="font-size:13px;text-align:center">Drag to move · slider to zoom</span>
+      <input type="range" id="avZoom" min="1" max="3" step="0.05" value="1" aria-label="Zoom">
+      <b style="font-size:14px">Filter</b><div class="chips" id="avFx"></div>
+      <b style="font-size:14px">Sticker</b><div class="chips" id="avSt"></div>
+      <button type="button" class="mint" id="avUse">Use this photo</button>
+    </div>
     <button class="hot" id="nameGo">Let's sing</button>
   </div>
 </div>
@@ -508,6 +535,8 @@ const HOST_HASH = '4d970f6e857a447b2182fa188154a0680363c17a3fee11a6f96e6313dd9b5
 // Firebase Realtime Database for messages. Empty = use the free ntfy.sh relay (slower, rate-limited).
 const FIREBASE = { databaseURL: 'https://karaoke-queue-2228e-default-rtdb.firebaseio.com', projectId: 'karaoke-queue-2228e' };
 const EMOJI = ['👏','🔥','😂','❤️','🎉','🤯'];
+// Karaoke channels to list first in search results, best first (one per line in Settings)
+const PREF_DEFAULT = 'CoversPH\nSing King\nStingray Karaoke\nKaraFun\nSing2Piano\nMusisi Karaoke\nTheKARAOKEChannel\nZoom Karaoke';
 const CHALLENGES = ['Sing it like an opera singer','Sing it like a robot','Whisper the first chorus','Dance the whole time','Sing it like a cowboy','Point at someone every chorus','Turn it into a sad ballad','Get the whole room clapping along','Sing it like a pirate','Hands behind your back the whole song','Sing it like a news anchor','Do a dramatic movie-trailer intro first','Sing one verse in a funny accent','Pick a backup dancer from the crowd','Sing it like a lullaby','Strike a pose at the end of every line','Sing it with your eyes closed','Sing it like the final of a talent show','Make up one line of your own','Sing it like an angry chef'];
 
 /* ================= shared ================= */
@@ -560,6 +589,8 @@ function fbTransport(room){
     },
     publishState(st){ R.child('state').set(clean(st)); },
     publishKey(k, v){ R.child(k).set(clean(v)); },
+    cfgGet(k){ return db.ref('cfg/' + k).get().then(s => s.val(), () => null); },
+    cfgSet(k, v){ return db.ref('cfg/' + k).set(v).catch(() => {}); },
     ack(to, m){ R.child('ack/' + to).set(clean(Object.assign({ ts:Date.now() }, m))); },
     guestListen(onState, onAck, onKey, onStatus){
       status(onStatus);
@@ -620,6 +651,8 @@ function busTransport(room, bus, slow){
     },
     publishState(st){ lastState = st; bus.pub(Object.assign({ t:'st', h:1 }, trim(st))); },
     publishKey(k, v){ keys[k] = v; if (!bus.limit) bus.pub({ t:'k', h:1, k, v }); },
+    cfgGet(){ return Promise.resolve(null); },
+    cfgSet(){ return Promise.resolve(); },
     ack(to, m){ bus.pub(Object.assign({ t:'ack', h:1, to }, m)); },
     guestListen(onState, onAck, onKey, onStatus){
       let got = false, n = 0;
@@ -677,13 +710,27 @@ function lbHtml(lb, av){
   return lb.map((x, i) => '<li><span class="n">' + (i + 1) + '</span><span>' + avHtml(av[x.c], x.s, 'av') + ' <b>' + esc(x.s) + '</b> <span class="muted" style="font-size:13px">' + x.n + ' song' + (x.n > 1 ? 's' : '') + ' · ' + (x.r || 0) + ' reactions</span></span><span class="sc">' + (x.sc != null ? x.sc : '–') + '</span></li>').join('');
 }
 
+function lbStrip(lb, av){
+  lb = (lb || []).slice(0, 5); if (!lb.length) return '';
+  return '<p class="lbl">Leaderboard</p>' + lb.map((x, i) => '<span><b>' + (i + 1) + '</b>' + avHtml((av || {})[x.c], x.s, 'av') + esc(x.s) + (x.sc != null ? ' <em>' + x.sc + '</em>' : '') + '</span>').join('');
+}
+/* --- encryption for settings shared between your TVs (key derived from the host password) --- */
+const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveCfgKey(pw){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return b64(new Uint8Array(await crypto.subtle.deriveBits({ name:'PBKDF2', salt:new TextEncoder().encode('karaokeq-cfg-v1'), iterations:150000, hash:'SHA-256' }, base, 256)));
+}
+const aesKey = k => crypto.subtle.importKey('raw', unb64(k), 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function seal(k, text){ const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, await aesKey(k), new TextEncoder().encode(text))); const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12); return b64(all); }
+async function unseal(k, s){ const all = unb64(s); return new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv:all.slice(0, 12) }, await aesKey(k), all.slice(12))); }
+
 /* ================= HOST PASSWORD GATE ================= */
 async function gate(){
-  if (store.get('hostok', '') === HOST_HASH) return host();
+  if (store.get('hostok', '') === HOST_HASH && store.get('cfgk', '')) return host();
   $('lock').classList.remove('hide');
   const go = async () => {
     const h = await sha('karaokeq|' + $('lockPw').value.trim());
-    if (h === HOST_HASH){ store.set('hostok', HOST_HASH); $('lock').classList.add('hide'); host(); }
+    if (h === HOST_HASH){ store.set('cfgk', await deriveCfgKey($('lockPw').value.trim())); store.set('hostok', HOST_HASH); $('lock').classList.add('hide'); host(); }
     else { toast('Wrong password'); $('lockPw').select(); }
   };
   $('lockGo').onclick = go;
@@ -698,9 +745,9 @@ async function host(){
   const S = Object.assign({
     room: uid(6), pin: String(1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000)),
     songs: [], sung: {}, now: null, log: [], started: Date.now(),
-    fair: true, max: 3, gap: 10, key: '', zoom: 'auto', theme: '', res: true, sfx: true, av: {}, ch: 3, tb: false, tn: ['Red team', 'Blue team']
+    fair: true, max: 3, gap: 10, key: '', zoom: 'auto', theme: '', res: true, sfx: true, av: {}, ch: 3, tb: false, tn: ['Red team', 'Blue team'], pref: PREF_DEFAULT
   }, saved || {});
-  if (!S.log) S.log = []; if (!S.av) S.av = {}; if (!S.tn) S.tn = ['Red team', 'Blue team']; if (S.ch == null) S.ch = 3;
+  if (!S.log) S.log = []; if (!S.av) S.av = {}; if (!S.tn) S.tn = ['Red team', 'Blue team']; if (S.ch == null) S.ch = 3; if (S.pref == null) S.pref = PREF_DEFAULT;
   if (S.now){ S.now.top = Date.now(); delete S.now.start; S.songs.push(S.now); S.now = null; }
   let book = store.get('book', {});   // v -> {p,t,plays,best,last}
   let phase = 'start';                 // start | idle | next | playing | paused | results
@@ -813,7 +860,7 @@ async function host(){
       const rt = S.now && (phase === 'playing' || phase === 'paused') ? S.now : lastDone;
       const { st, lb, tp, ps } = stats();
       T.publishState({
-        ph:phase, now: sh(cur) || null, q: ordered().slice(0, 30).map(sh), n:S.songs.length, k:S.key || '', th:S.theme || '',
+        ph:phase, now: sh(cur) || null, q: ordered().slice(0, 30).map(sh), n:S.songs.length, k:S.key ? 1 : 0, th:S.theme || '',
         rate: rt ? { id:rt.id, s:who(rt), c:rt.c } : null,
         last: lastDone ? { id:lastDone.id, s:who(lastDone), t:lastDone.t.slice(0, 70), sc:perf(lastDone), cr:crowdAvg(lastDone), vo:lastDone.voice ? lastDone.voice.score : null, re:lastDone.reacts || 0, enc:lastDone.enc ? 1 : 0 } : null,
         st, lb, ps, tb: S.tb ? { n:S.tn, p:tp } : null, hy:Math.round(hype), aw:awShown, ts:Date.now()
@@ -827,6 +874,36 @@ async function host(){
   }
   function publishAv(){ if (T) T.publishKey('av', S.av); }
   function reply(to, ok, msg){ T && T.ack(to, { ok, msg }); }
+
+  /* --- YouTube search, done by the TV so the key never goes to phones --- */
+  const sCache = new Map();
+  const norm = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const dec = x => { const t = document.createElement('textarea'); t.innerHTML = x; return t.value; };
+  async function doSearch(q){
+    if (!S.key) throw new Error('no key');
+    const qq = /karaoke/i.test(q) ? q : q + ' karaoke', ck = qq.toLowerCase();
+    if (sCache.has(ck)) return sCache.get(ck);
+    const u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=25&q=' + encodeURIComponent(qq) + '&key=' + encodeURIComponent(S.key);
+    const j = await (await fetch(u)).json();
+    if (j.error) throw new Error(j.error.message);
+    const pref = String(S.pref || '').split(/\n|,/).map(norm).filter(Boolean);
+    const items = (j.items || []).filter(i => i.id && i.id.videoId).map((i, n) => {
+      const c = dec(i.snippet.channelTitle), k = norm(c);
+      let r = pref.findIndex(p => k === p || k.includes(p)); if (r < 0) r = 99;
+      return { v:i.id.videoId, t:dec(i.snippet.title).slice(0, 100), c:c.slice(0, 40), r, n };
+    }).sort((a, b) => (a.r - b.r) || (a.n - b.n)).slice(0, 20).map(x => ({ v:x.v, t:x.t, c:x.c, r:x.r }));
+    sCache.set(ck, items);
+    return items;
+  }
+  async function loadSharedKey(){
+    const k = store.get('cfgk', ''); if (!T || !k || S.key) return;
+    const sealed = await T.cfgGet('yk'); if (!sealed) return;
+    try{ S.key = await unseal(k, sealed); save(); broadcast(); toast('In-app song search is on (key loaded from your other TV).', 5000); }catch(e){}
+  }
+  async function shareKey(){
+    const k = store.get('cfgk', ''); if (!T || !k) return;
+    T.cfgSet('yk', S.key ? await seal(k, S.key) : null);
+  }
 
   /* --- incoming --- */
   function onMsg(d){
@@ -886,6 +963,10 @@ async function host(){
       if (book[e.v] && e.end) book[e.v].best = Math.max(book[e.v].best || 0, perf(e) || 0);
       broadcast(); return;
     }
+    if (d.t === 'search'){
+      doSearch(String(d.q || '').slice(0, 80)).then(res => T && T.ack(d.f, { ok:true, msg:'search', id:d.id, res }), err => T && T.ack(d.f, { ok:true, msg:'search', id:d.id, err:String(err && err.message || err) }));
+      return;
+    }
     if (d.t === 'del'){
       const i = S.songs.findIndex(x => x.id === d.id && (x.c === d.f || String(d.pin) === S.pin));
       if (i >= 0){ S.songs.splice(i, 1); save(); render(); broadcast(); }
@@ -912,7 +993,7 @@ async function host(){
     qr($('qrBig'), guestUrl(), 280);
     T = await makeTransport(S.room);
     T.hostListen(onMsg, setConn);
-    broadcast(); publishBook(); publishAv();
+    broadcast(); publishBook(); publishAv(); loadSharedKey();
   }
 
   /* --- effects --- */
@@ -1051,6 +1132,7 @@ async function host(){
     save();
     $('nxCh').innerHTML = song.ch ? '<div class="challenge"><small>Challenge card</small>' + esc(song.ch) + '</div>' : '';
     $('nxAv').innerHTML = avHtml(S.av[song.c], song.s, 'av big');
+    $('nxLb').innerHTML = lbStrip(stats().lb, S.av);
     $('nxLbl').textContent = song.r ? 'Roulette! Next up' : 'Next up';
     $('nxWho').textContent = who(song);
     $('nxSong').textContent = song.t;
@@ -1119,6 +1201,7 @@ async function host(){
   function ui(){
     $('ovStart').classList.toggle('hide', phase !== 'start');
     $('ovIdle').classList.toggle('hide', phase !== 'idle');
+    if (phase === 'idle') $('idleLb').innerHTML = lbStrip(stats().lb, S.av);
     $('ovNext').classList.toggle('hide', phase !== 'next');
     $('ovRes').classList.toggle('hide', phase !== 'results');
     $('hPause').textContent = phase === 'paused' ? 'Play' : 'Pause';
@@ -1156,7 +1239,7 @@ async function host(){
   $('hSet').onclick = () => {
     $('sTheme').value = S.theme || ''; $('sZoom').value = String(S.zoom || 'auto'); $('sPin').value = S.pin; $('sFair').checked = S.fair; $('sRes').checked = S.res !== false; $('sSfx').checked = S.sfx !== false;
     $('sMax').value = String(S.max); $('sGap').value = String(S.gap); $('sKey').value = S.key;
-    $('sCh').value = String(S.ch); $('sTb').checked = !!S.tb; $('sT0').value = S.tn[0]; $('sT1').value = S.tn[1];
+    $('sPref').value = S.pref || ''; $('sCh').value = String(S.ch); $('sTb').checked = !!S.tb; $('sT0').value = S.tn[0]; $('sT1').value = S.tn[1];
     $('setModal').classList.remove('hide'); $('sTheme').focus();
   };
   $('sClose').onclick = () => {
@@ -1164,6 +1247,8 @@ async function host(){
     S.theme = $('sTheme').value.trim().slice(0, 40); S.zoom = $('sZoom').value; fit();
     S.fair = $('sFair').checked; S.res = $('sRes').checked; S.sfx = $('sSfx').checked;
     S.max = +$('sMax').value; S.gap = +$('sGap').value; S.key = $('sKey').value.trim();
+    const oldKey = S.key; S.key = $('sKey').value.trim(); if (S.key !== oldKey){ sCache.clear(); shareKey(); }
+    S.pref = $('sPref').value.trim(); sCache.clear();
     S.ch = +$('sCh').value; S.tb = $('sTb').checked; S.tn = [$('sT0').value.trim() || 'Red team', $('sT1').value.trim() || 'Blue team'];
     save(); ui(); render(); broadcast(); $('setModal').classList.add('hide');
   };
@@ -1270,26 +1355,81 @@ async function guest(room){
 
   const send = m => T ? T.toHost(m) : Promise.resolve(false);
 
-  // selfie avatar
-  function avPreview(){ const im = $('avPrev'); im.classList.toggle('hide', !myAv); if (myAv) im.src = myAv; $('avBtn').textContent = myAv ? 'Retake selfie' : 'Add a selfie (optional)'; }
-  $('avBtn').onclick = () => $('avFile').click();
-  $('avFile').onchange = async () => {
-    const f = $('avFile').files[0]; if (!f) return;
+  // photo avatar: selfie or gallery, then zoom/move, filters and stickers
+  const FX = [['Natural', {}], ['Glow', { soft:.45, b:12, warm:6 }], ['Warm', { warm:18, s:10 }], ['Cool', { warm:-16 }], ['Pop', { s:45, c:18 }], ['B&W', { gray:1, c:12 }], ['Vintage', { sepia:1, c:-8, b:6 }]];
+  const STK = [['None', ''], ['😎', 'shades'], ['👑', 'crown'], ['🎀', 'bow'], ['🌸', 'flower'], ['✨', 'sparkle'], ['🎤', 'mic']];
+  let img = null, zoom = 1, ox = 0, oy = 0, fx = 0, stk = 0;
+  function avPreview(){ const im = $('avPrev'); im.classList.toggle('hide', !myAv); if (myAv) im.src = myAv; $('avDel').classList.toggle('hide', !myAv); }
+  function chips(){
+    $('avFx').innerHTML = FX.map((f, i) => '<button type="button" data-fx="' + i + '" class="' + (i === fx ? 'on' : '') + '">' + f[0] + '</button>').join('');
+    $('avSt').innerHTML = STK.map((f, i) => '<button type="button" data-st="' + i + '" class="' + (i === stk ? 'on' : '') + '">' + f[0] + '</button>').join('');
+  }
+  function drawAv(){
+    if (!img) return;
+    const cv = $('avCv'), g = cv.getContext('2d'), W = 320;
+    const sc = Math.max(W / img.width, W / img.height) * zoom, w = img.width * sc, h = img.height * sc;
+    ox = Math.min(0, Math.max(W - w, ox)); oy = Math.min(0, Math.max(W - h, oy));
+    g.globalAlpha = 1; g.clearRect(0, 0, W, W); g.drawImage(img, ox, oy, w, h);
+    const o = FX[fx][1];
+    if (o.soft){ const t = document.createElement('canvas'); t.width = t.height = 80; t.getContext('2d').drawImage(cv, 0, 0, 80, 80); g.globalAlpha = o.soft; g.drawImage(t, 0, 0, W, W); g.globalAlpha = 1; }
+    if (o.b || o.c || o.s || o.warm || o.gray || o.sepia){
+      const d = g.getImageData(0, 0, W, W), p = d.data, cf = (100 + (o.c || 0)) / 100, sf = 1 + (o.s || 0) / 100;
+      for (let i = 0; i < p.length; i += 4){
+        let r = p[i], gg = p[i + 1], b = p[i + 2];
+        const l = .3 * r + .59 * gg + .11 * b;
+        if (o.gray){ r = gg = b = l; }
+        if (o.sepia){ r = l * 1.07 + 20; gg = l * .87 + 10; b = l * .68; }
+        if (sf !== 1){ r = l + (r - l) * sf; gg = l + (gg - l) * sf; b = l + (b - l) * sf; }
+        r = (r - 128) * cf + 128 + (o.b || 0) + (o.warm || 0); gg = (gg - 128) * cf + 128 + (o.b || 0); b = (b - 128) * cf + 128 + (o.b || 0) - (o.warm || 0);
+        p[i] = r; p[i + 1] = gg; p[i + 2] = b;
+      }
+      g.putImageData(d, 0, 0);
+    }
+    const st = STK[stk][1];
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (st === 'shades'){ g.font = '130px sans-serif'; g.fillText('😎', 160, 150); }
+    if (st === 'crown'){ g.font = '110px sans-serif'; g.fillText('👑', 160, 52); }
+    if (st === 'bow'){ g.font = '90px sans-serif'; g.fillText('🎀', 240, 60); }
+    if (st === 'flower'){ g.font = '80px sans-serif'; g.fillText('🌸', 70, 70); g.font = '50px sans-serif'; g.fillText('🌸', 120, 40); }
+    if (st === 'sparkle'){ g.font = '60px sans-serif'; g.fillText('✨', 60, 70); g.fillText('✨', 262, 250); g.font = '40px sans-serif'; g.fillText('✨', 270, 70); }
+    if (st === 'mic'){ g.font = '90px sans-serif'; g.fillText('🎤', 255, 255); }
+  }
+  async function loadPhoto(f){
     try{
       const bmp = await createImageBitmap(f);
-      const c = document.createElement('canvas'); c.width = c.height = 160;
-      const s = Math.min(bmp.width, bmp.height);
-      c.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 160, 160);
-      myAv = c.toDataURL('image/jpeg', .72); store.set('avatar', myAv); avPreview();
-      send({ t:'av', img:myAv }); toast('Looking good! Your photo will show on the TV.');
+      const m = 900 / Math.max(bmp.width, bmp.height), c = document.createElement('canvas');   // keep it light
+      c.width = Math.round(bmp.width * Math.min(1, m)); c.height = Math.round(bmp.height * Math.min(1, m));
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      img = c; zoom = 1; $('avZoom').value = 1; fx = 0; stk = 0;
+      ox = (320 - Math.max(320 / c.width, 320 / c.height) * c.width) / 2; oy = (320 - Math.max(320 / c.width, 320 / c.height) * c.height) / 2;
+      chips(); $('avEdit').classList.remove('hide'); drawAv();
     }catch(e){ toast("Couldn't read that photo. Try another one."); }
-    $('avFile').value = '';
+  }
+  $('avCam').onclick = () => $('avFile').click();
+  $('avPick').onclick = () => $('avFile2').click();
+  $('avFile').onchange = () => { const f = $('avFile').files[0]; if (f) loadPhoto(f); $('avFile').value = ''; };
+  $('avFile2').onchange = () => { const f = $('avFile2').files[0]; if (f) loadPhoto(f); $('avFile2').value = ''; };
+  $('avZoom').oninput = () => { const W = 320, c = W / 2, nz = +$('avZoom').value; ox = c - (c - ox) * nz / zoom; oy = c - (c - oy) * nz / zoom; zoom = nz; drawAv(); };
+  $('avFx').onclick = e => { const b = e.target.closest('[data-fx]'); if (b){ fx = +b.dataset.fx; chips(); drawAv(); } };
+  $('avSt').onclick = e => { const b = e.target.closest('[data-st]'); if (b){ stk = +b.dataset.st; chips(); drawAv(); } };
+  let drag = null;
+  $('avCv').onpointerdown = e => { drag = { x:e.clientX, y:e.clientY, ox, oy }; $('avCv').setPointerCapture(e.pointerId); };
+  $('avCv').onpointermove = e => { if (!drag) return; const k = 320 / $('avCv').clientWidth; ox = drag.ox + (e.clientX - drag.x) * k; oy = drag.oy + (e.clientY - drag.y) * k; drawAv(); };
+  $('avCv').onpointerup = $('avCv').onpointercancel = () => { drag = null; };
+  $('avUse').onclick = () => {
+    const out = document.createElement('canvas'); out.width = out.height = 160;
+    out.getContext('2d').drawImage($('avCv'), 0, 0, 160, 160);
+    myAv = out.toDataURL('image/jpeg', .75); store.set('avatar', myAv); avPreview();
+    $('avEdit').classList.add('hide'); img = null;
+    send({ t:'av', img:myAv }); toast('Looking good! Your photo will show on the TV.');
   };
+  $('avDel').onclick = () => { myAv = ''; store.set('avatar', ''); avPreview(); send({ t:'av', img:'' }); toast('Photo removed.'); };
   avPreview();
   $('teamPick').onclick = e => { const b = e.target.closest('[data-tm]'); if (!b) return; myTeam = +b.dataset.tm; store.set('team_' + room, myTeam); renderG(); toast('Welcome to ' + b.dataset.n + '!'); };
   let gotState = false;
   T = await makeTransport(room);
   T.guestListen(d => { gotState = true; st = d; renderG(); }, d => {
+    if (d.msg === 'search') return showSearch(d);
     if (d.msg === 'pin-ok'){ unlocked(true); toast('Host controls unlocked'); }
     else if (!d.ok){ toast(d.msg, 5000); if (/PIN/.test(d.msg)){ pin = ''; store.set('pin_' + room, ''); unlocked(false); } }
   }, (k, v) => { if (k === 'book'){ book = Array.isArray(v) ? v : Object.values(v || {}); renderBook(); } else if (k === 'av'){ avs = v || {}; if (st) renderG(); } }, ok => {
@@ -1490,23 +1630,20 @@ async function guest(room){
     setTimeout(() => { if (waiting[id]){ delete waiting[id]; toast("The TV didn't answer. Is it still on?", 5000); } }, 20000);
   }
 
-  // search (only if host set an API key)
-  const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+  // search (only if the TV has a YouTube key): the TV searches and sends back results, best channels first
+  let searchId = '';
   async function search(){
     const q = $('q').value.trim(); if (!q || !st || !st.k) return;
+    const my = searchId = uid(6);
     $('results').innerHTML = '<p class="muted">Searching…</p>';
-    try{
-      const u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=12&q=' + encodeURIComponent(/karaoke/i.test(q) ? q : q + ' karaoke') + '&key=' + encodeURIComponent(st.k);
-      const r = await fetch(u); const j = await r.json();
-      if (j.error) throw new Error(j.error.message);
-      const items = (j.items || []).filter(i => i.id && i.id.videoId);
-      $('results').innerHTML = items.length ? items.map(i => {
-        const t = decode(i.snippet.title), c = decode(i.snippet.channelTitle);
-        return '<button class="res" data-v="' + esc(i.id.videoId) + '" data-t="' + esc(t) + '"><img loading="lazy" alt="" src="' + esc(thumb('yt', i.id.videoId)) + '"><div><div class="t">' + esc(t) + '</div><div class="c">' + esc(c) + ' · tap to add</div></div></button>';
-      }).join('') : '<p class="muted">No results. Try different words.</p>';
-    }catch(e){
-      $('results').innerHTML = '<p class="muted">Search isn\'t working right now (daily limit may be used up). Paste a YouTube link below instead.</p>';
-    }
+    if (!(await send({ t:'search', q, id:my }))) $('results').innerHTML = '<p class="muted">Couldn\'t reach the TV. Try again.</p>';
+    setTimeout(() => { if (searchId === my && /Searching/.test($('results').textContent)) $('results').innerHTML = '<p class="muted">The TV didn\'t answer. Try again, or paste a link below.</p>'; }, 15000);
+  }
+  function showSearch(d){
+    if (d.id !== searchId) return;
+    if (d.err){ $('results').innerHTML = '<p class="muted">Search isn\'t working right now (the daily limit may be used up). Paste a YouTube link below instead.</p>'; return; }
+    const items = Array.isArray(d.res) ? d.res : Object.values(d.res || {});
+    $('results').innerHTML = items.length ? items.map(i => '<button class="res" data-v="' + esc(i.v) + '" data-t="' + esc(i.t) + '"><img loading="lazy" alt="" src="' + esc(thumb('yt', i.v)) + '"><div><div class="t">' + esc(i.t) + '</div><div class="c">' + (i.r === 0 ? '<span class="tag gold">Top pick</span> ' : i.r < 99 ? '<span class="tag mint">Recommended</span> ' : '') + esc(i.c) + '</div></div></button>').join('') : '<p class="muted">No results. Try different words.</p>';
   }
   $('qGo').onclick = search;
   $('q').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); $('q').blur(); search(); } };
